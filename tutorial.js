@@ -164,26 +164,22 @@ const SONG_STEPS = [
 
 const toTop = () => scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' });
 const into = (id, block = 'start') => document.getElementById(id)?.scrollIntoView({ block, behavior: reduced.matches ? 'auto' : 'smooth' });
-const view = v => window.Circulos?.view(v), keys = o => window.Circulos?.keys(o);
+const view = v => window.Circulos?.view(v);
 const STEPS = {
   circulos: [
     { modal: true, title: 'Bienvenido a Círculos',
-      text: 'Elige una tonalidad, toca sus siete acordes y mira cómo se hacen en guitarra y piano. Te enseño en un momento.',
+      text: 'Elige una nota, toca los acordes de su círculo y mira cómo se hacen en guitarra y piano. Te enseño en un momento.',
       next: 'Empezar', skip: 'Ahora no', at: '#tutoNext', gesture: 'tap' },
 
     { title: 'Toca los acordes', text: 'Cada parte de la rueda es un acorde. También puedes deslizar el dedo para tocarlos seguidos.',
       ring: '#rueda', radius: 9999, pad: 2, at: '.bar[data-degree="1"]', hop: '.bar .bar-name', hopY: '-4px', card: 'bottom', still: true,
-      onEnter: () => { view(null); keys(false); }, tap: { sel: '#rueda' }, ok: '¡Así suena!' },
+      onEnter: () => { view(null); }, tap: { sel: '#rueda' }, ok: '¡Así suena!' },
 
-    { title: 'Cambia la tonalidad', text: 'Las flechas pasan a la siguiente. Toca el nombre para verlas todas.',
-      ring: '#keyBtn', radius: 99, pad: 2, at: '#keyNote', still: true, onEnter: () => keys(false), tap: { sel: '#keyBtn' }, ok: '¡Ahí están!' },
-
-    { title: 'Las 24 tonalidades', text: 'Afuera están las mayores y adentro las menores. Toca una para ver sus acordes.',
-      ring: '#rueda', radius: 9999, pad: 2, at: '.key-btn[data-slot="1"]', card: 'bottom', still: true,
-      onEnter: () => keys(true), onExit: () => keys(false), tap: { sel: '#rueda' }, ok: '¡Nueva tonalidad!' },
+    { title: 'Elige la nota', text: 'Toca la nota que quieras y la rueda muestra los acordes de su círculo. Arriba cambias entre mayor y menor.',
+      ring: '#notas', radius: 20, pad: 5, at: '#notas [data-pc="7"]', still: true, onEnter: () => view(null), tap: { sel: '#notas' }, ok: '¡Listo, cambió!' },
 
     { title: 'Mira cómo se toca', text: 'Abre la guitarra, el piano o las progresiones. La rueda sigue a la vista.',
-      ring: '#dock', radius: 99, pad: 6, at: '#dock [data-view="guitar"]', still: true, onEnter: () => { keys(false); view(null); },
+      ring: '#dock', radius: 99, pad: 6, at: '#dock [data-view="guitar"]', still: true, onEnter: () => { view(null); },
       tap: { sel: '[data-view="guitar"]' }, ok: '¡Aquí está!' },
 
     { title: 'Toca las cuerdas', text: 'A la izquierda, ○ es cuerda al aire y × no se toca. El punto azul marca la tónica.',
@@ -262,7 +258,7 @@ const STEPS = {
       at: '#favMenuItem', onEnter: menuOpen, onExit: menuClose },
 
     { title: 'Más herramientas',
-      text: 'Desde el menú vuelves a los Círculos, para ver los 7 acordes de cada tonalidad.',
+      text: 'Desde el menú vuelves a los Círculos, para ver los acordes de cada nota.',
       ring: '.app-choice[href="index.html"]', radius: 20,
       hop: '.app-choice[href="index.html"]', hopY: '-5px',
       at: '.app-choice[href="index.html"]', onEnter: menuOpen, onExit: menuClose },

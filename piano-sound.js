@@ -55,14 +55,14 @@ addEventListener('pageshow',e=>{if(e.persisted&&ctx){stale=true;unlock();}});
 /* Cualquier toque o tecla sirve para terminar de despertarlo (el navegador solo lo permite con un gesto) */
 ['pointerdown','keydown','touchend'].forEach(t=>addEventListener(t,()=>{if(ctx&&ctx.state!=='running'){try{ctx.resume();}catch(e){}}},{capture:true,passive:true}));
 
-function voice(midi,when,velocity){
+function voice(midi,when,velocity,len=3.2){
   const root=ROOTS.reduce((a,b)=>Math.abs(b-midi)<Math.abs(a-midi)?b:a),buf=buffers.get(root);if(!buf)return;
   const prev=voices.get(midi);                                // la misma tecla otra vez: se apaga la anterior con suavidad
   if(prev){try{prev.gain.gain.cancelScheduledValues(when);prev.gain.gain.setTargetAtTime(0,when,.03);prev.src.stop(when+.25);}catch(e){}}
   const src=ctx.createBufferSource(),gain=ctx.createGain();
   src.buffer=buf;src.playbackRate.value=Math.pow(2,(midi-root)/12);
   gain.gain.setValueAtTime(velocity,when);
-  gain.gain.setTargetAtTime(0,when+3.2,.9);                  // cola natural y luego se desvanece
+  gain.gain.setTargetAtTime(0,when+len,len<3.2?.14:.9);                  // cola natural y luego se desvanece
   src.connect(gain);gain.connect(out);src.start(when);src.stop(when+7.5);
   if(voices.size>28){const [old,ov]=voices.entries().next().value;try{ov.gain.gain.setTargetAtTime(0,when,.05);ov.src.stop(when+.3);}catch(e){}voices.delete(old);}
   const v={src,gain,when};voices.set(midi,v);all.add(v);src.onended=()=>{all.delete(v);if(voices.get(midi)===v)voices.delete(midi);};
@@ -87,7 +87,7 @@ function stopAll(){
 /* Programar notas con el reloj del audio: siguen sonando aunque la pestaña o la app queden en segundo plano */
 function ready(){unlock();return Promise.all([load(),waking]).then(()=>{if(ctx&&ctx.state!=='running')wake();return ctx;});}
 const time=()=>ctx?ctx.currentTime:0;
-function schedule(midi,when,{velocity=.8}={}){if(ctx&&Number.isFinite(midi))voice(midi,when,velocity);}
+function schedule(midi,when,{velocity=.8,len=3.2}={}){if(ctx&&Number.isFinite(midi))voice(midi,when,velocity,len);}
 function cancelFrom(t){all.forEach(v=>{if(v.when>=t){try{v.src.stop(0);}catch(e){}all.delete(v);}});}
 function hold(on){holding=!!on;}
 window.CirculosPiano={play,unlock,stopAll,ready,time,schedule,cancelFrom,hold};

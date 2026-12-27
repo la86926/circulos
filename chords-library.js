@@ -135,6 +135,7 @@ function ensureData(){
 }
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 function escapeAttr(value){return escapeHtml(value);}
+function startFret(p){const f=shapeTokens(p.x).map(Number).filter(v=>v>0);return !f.length||(Math.min(...f)<=3&&Math.max(...f)<=5)?1:Math.min(...f);}
 function diagramSvg(entry,position,index,options={}){
   const mini=Boolean(options.mini),tokens=shapeTokens(position.x);
   const frets=tokens.map(v=>v.toLowerCase()==='x'?null:Number(v));
@@ -363,7 +364,10 @@ function openFromLink(){
 }
 document.addEventListener('circulos:notation',e=>{state.notation=e.detail==='latin'?'latin':'english';syncNotation();});
 function init(){bind();syncNotation();if($('chordsView'))ensureData().then(openFromLink).catch(()=>{});}
-window.CirculosChords={load:ensureData,strum,hue:hueOf,findTriad,positionCardsHtml,cardHtml,variantCardHtml,variantOf,actionsHtml,openDetail,pianoVariants,
+window.CirculosChords={load:ensureData,
+  /* El dibujo pequeño de un acorde: el más usado para empezar */
+  find:(pc,f)=>state.data?.entries.find(e=>e.f===f&&e.r===PC_ROOT[((pc%12)+12)%12])||null,
+  mini(e){const p=preferredPosition(e);return p?{svg:diagramSvg(e,p,0,{mini:true}),i:e.p.indexOf(p),desde:startFret(p)}:null;},strum,hue:hueOf,findTriad,positionCardsHtml,cardHtml,variantCardHtml,variantOf,actionsHtml,openDetail,pianoVariants,
   byId:id=>state.data?.entries.find(e=>e.id===id)||null,
   symbol:entry=>displaySymbol(entry.s),
   shareFor(entry,k){

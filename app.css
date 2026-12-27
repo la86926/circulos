@@ -142,27 +142,28 @@ body.is-home{overflow:hidden;height:100dvh;overscroll-behavior:none}
 .home{position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none}
 #vis{position:absolute;inset:0;width:100%;height:100%}
 .is-home .brand-wrap{display:none}.is-home .app-header{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none}.is-home .app-header>*{pointer-events:auto}
-.tonal{position:absolute;z-index:61;left:50%;top:calc(6px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:flex;align-items:center;height:48px;white-space:nowrap}
-.tonal>button{height:48px;min-width:44px;display:grid;place-items:center}.tonal svg{width:20px;height:20px}
-#keyBtn{display:flex;align-items:center;justify-content:center;gap:5px;min-width:122px;padding:0 6px}
-#keyNote{font-size:20px;font-weight:700;letter-spacing:-.02em}#keyNote i{font-style:normal;font-weight:500;color:var(--muted)}
-#keyBtn svg{flex:none;width:15px;height:15px;stroke-width:2.6;opacity:.6;transition:transform .5s var(--ease)}.is-keys #keyBtn svg{transform:rotate(180deg)}
+/* Arriba: Mayor o Menor y las doce notas, acomodadas como en el piano */
+.top-pick{position:absolute;z-index:61;left:50%;top:calc(9px + env(safe-area-inset-top,0px));transform:translateX(-50%);display:grid;justify-items:center;gap:11px;width:min(100% - 20px,430px);pointer-events:none;transition:left .7s var(--ease)}.top-pick>*{pointer-events:auto}
+.top-pick .seg button{min-height:34px;padding:0 17px}
+.notas{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;width:100%}
+.notas button{grid-column:var(--c)/span 2;grid-row:2;height:44px;border-radius:14px;background:var(--soft);font-size:17px;font-weight:600;letter-spacing:-.03em;transition:background-color .25s,color .25s,transform .35s var(--spring)}
+.notas .up{grid-row:1;height:38px;margin:0 2px;background:var(--note);color:var(--on-note);font-size:15px}
+.notas button.on{background:var(--blue);color:#fff;font-weight:700}.notas button:active{transform:scale(.93)}
+html[data-theme=dark] .notas .up:not(.on){background:#26315e;color:var(--ink)}
+@media(hover:hover){.notas button:not(.on):hover{background:var(--paper);color:var(--ink)}}
+/* Con el panel abierto en un teléfono bajo, las notas van en una sola fila que se desliza */
+@media(max-height:760px){.with-panel:not(.panel-side) .notas{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -10px;padding:0 10px;width:calc(100% + 20px)}.with-panel:not(.panel-side) .notas::-webkit-scrollbar{display:none}.with-panel:not(.panel-side) .notas button{flex:0 0 46px;height:40px;margin:0;font-size:15.5px}}
 .wheel{position:absolute;left:0;top:0;width:calc(var(--L)*3.04);height:calc(var(--L)*3.04);transform:translate(calc(var(--x) - 50%),calc(var(--y) - 50%));border-radius:50%;touch-action:none;cursor:pointer}
 .hub{position:absolute;left:50%;top:50%;width:calc(var(--L)*1.5);height:calc(var(--L)*1.5);transform:translate(-50%,-50%);border-radius:50%;display:grid;place-content:center;justify-items:center;gap:calc(var(--L)*.05)}
-.is-keys .hub{width:calc(var(--L)*1.06);height:calc(var(--L)*1.06)}
 .hub strong{font-size:calc(var(--L)*.72*min(1,1.95/var(--n,1)));font-weight:700;letter-spacing:-.065em;line-height:.9;margin-left:-.06em}
 .hub span{font-size:max(13px,var(--L)*.125);font-weight:600;color:var(--muted);white-space:nowrap}
-.is-keys .hub strong{font-size:calc(var(--L)*.4*min(1,2/var(--n,1)))}
 .hub.in strong{animation:hubIn .6s var(--ease)}@keyframes hubIn{from{transform:scale(.8);opacity:0}}
 .hub:active strong{transform:scale(.95)}
-.bar,.key-btn{position:absolute;left:50%;top:50%;display:grid;place-items:center;border-radius:14px;font-weight:600;letter-spacing:-.02em;transition:color .3s;
+.bar{position:absolute;left:50%;top:50%;display:grid;place-items:center;border-radius:14px;font-weight:600;letter-spacing:-.02em;transition:color .3s;
   transform:translate(-50%,-50%) translate(calc(cos(var(--a))*var(--d)),calc(sin(var(--a))*var(--d)))}
 .bar{--a:calc(var(--i)*51.4286deg - 90deg);--d:var(--L);width:calc(var(--L)*.44);height:calc(var(--L)*.42);font-size:min(clamp(12.5px,var(--L)*.162,34px),calc(var(--L)*.40/var(--n,2)/.62))}
 .bar.active{color:#fff;font-weight:700}
-.key-btn{--a:calc(var(--i)*30deg - 90deg);--d:calc(var(--L)*1.07);width:calc(var(--L)*.42);height:calc(var(--L)*.33);font-size:min(calc(var(--L)*.15),calc(var(--L)*.36/var(--n,2)/.6))}
-.key-btn.in{--d:calc(var(--L)*.715);width:calc(var(--L)*.33);font-size:min(calc(var(--L)*.125),calc(var(--L)*.30/var(--n,2)/.6))}
-.key-btn.active{color:#fff;font-weight:700}
-#chordRow,#keyRing{animation:ringIn .45s var(--ease)}@keyframes ringIn{from{opacity:0}}
+#chordRow{animation:ringIn .45s var(--ease)}@keyframes ringIn{from{opacity:0}}
 .wheel :focus-visible{outline-offset:-3px}
 
 .dock{position:absolute;z-index:4;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;gap:7px;transition:opacity .3s,left .7s var(--ease)}
@@ -253,17 +254,15 @@ body.is-home{overflow:hidden;height:100dvh;overscroll-behavior:none}
 /* Con espacio a los lados, el panel va a la derecha y la rueda se corre */
 .panel-side .sheet{left:auto;right:max(14px,env(safe-area-inset-right,0px));bottom:auto;top:50%;width:min(430px,46vw);max-height:calc(100dvh - 28px);transform:translate(calc(100% + 40px),-50%);padding:20px 20px 18px}
 .with-panel.panel-side .sheet{transform:translate(0,-50%)}
-.with-panel.panel-side .dock,.with-panel.panel-side .tonal{left:calc((100% - min(430px,46vw) - 28px)/2)}
-.tonal{transition:left .7s var(--ease)}
+.with-panel.panel-side .dock,.with-panel.panel-side .top-pick{left:calc((100% - min(430px,46vw) - 28px)/2)}
 @media(max-width:1079px){.with-panel.panel-side #headTools{visibility:hidden}}
-@media(max-width:899px) and (orientation:landscape){.dock{bottom:8px}.dock button{height:42px;padding:0 14px;font-size:15px}.home .tonal{top:2px}}
+@media(max-width:899px) and (orientation:landscape){.dock{bottom:8px}.dock button{height:42px;padding:0 14px;font-size:15px}.home .top-pick{top:5px;gap:5px;width:min(100% - 120px,430px)}.with-panel .top-pick{width:min(54vw - 40px,430px)}.home .notas{display:flex;overflow-x:auto;scrollbar-width:none}.home .notas button{flex:1 0 36px;height:36px;margin:0;font-size:14.5px}}
 @media(min-width:1080px){
   .home{left:var(--menu)}
-  .tonal{top:26px}#keyNote{font-size:25px}#keyBtn{min-width:160px}
+  .top-pick{top:26px;width:min(100% - 60px,520px)}.notas button{height:48px;font-size:19px}.notas .up{height:42px;font-size:16.5px}
   .dock{bottom:30px}.dock button{height:54px;padding:0 27px;font-size:17px}
   .panel-side .sheet{right:26px;padding:24px 24px 22px}.sheet h2{font-size:30px}
 }
-@media(min-width:900px) and (max-width:1079px){.tonal{top:8px}}
 
 /* ════════════════ Páginas interiores ════════════════ */
 .page-hero{position:relative;padding:calc(var(--head) + env(safe-area-inset-top,0px) + 26px) var(--pad) 24px}
@@ -411,3 +410,5 @@ main>.site-foot{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
   ::view-transition-new(root),::view-transition-old(root){animation:none}
 }
+/* Menú sin barra gris cuando la ventana es baja */
+.side-menu{scrollbar-width:none}.side-menu::-webkit-scrollbar{display:none}

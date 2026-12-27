@@ -50,5 +50,12 @@ async function play(list,{roll=.03,velocity=.8,cut=true}={}){
     n.connect(g);g.connect(out);n.start(t0+i*roll);const v={n,g,s:x.s};live.add(v);n.onended=()=>live.delete(v);
   });
 }
-window.CirculosGuitarra={play,render};
+/* Programa un acorde con el reloj del audio (para el acompañamiento) */
+function schedule(list,when,{roll=.018,velocity=.7,cut=true}={}){
+  const c=ctx;if(!c||!out)return;if(cut)live.forEach(v=>{if(v.at<when){v.g.gain.setTargetAtTime(0,when,.025);try{v.n.stop(when+.2);}catch(e){}}});
+  list.forEach((m,i)=>{const n=c.createBufferSource(),g=c.createGain(),at=when+i*roll;n.buffer=buffer(m);g.gain.value=velocity*(list.length>1?.5:.75);n.connect(g);g.connect(out);n.start(at);const v={n,g,at};live.add(v);n.onended=()=>live.delete(v);});
+}
+const prepare=(c,list=[])=>{chain(c);list.forEach(buffer);};
+const stop=()=>{if(ctx){live.forEach(v=>{if(v.at>ctx.currentTime){try{v.n.stop(0);}catch(e){}}});mute(ctx.currentTime);}};
+window.CirculosGuitarra={play,render,schedule,prepare,stop};
 })();

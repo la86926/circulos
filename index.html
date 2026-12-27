@@ -5,39 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#e6edff">
 <title>Círculos Music · Círculos de acordes para guitarra y piano</title>
-<meta name="description" content="Elige una tonalidad, toca sus 7 acordes en la rueda y aprende a hacerlos en guitarra y piano">
+<meta name="description" content="Elige una nota, toca los acordes de su círculo y mira cómo se hacen en guitarra y piano">
 <!-- Sonido de piano: Salamander Grand Piano V3, de Alexander Holm (CC BY 3.0). Detalles en sounds/piano/CREDITS.txt -->
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://la86926.github.io/circulos/">
 <meta property="og:title" content="Círculos Music">
-<meta property="og:description" content="Toca los siete acordes de cada tonalidad en guitarra y piano">
-<meta property="og:image" content="https://la86926.github.io/circulos/og-image.png?v=300">
+<meta property="og:description" content="Elige una nota y toca los acordes de su círculo en guitarra y piano">
+<meta property="og:image" content="https://la86926.github.io/circulos/og-image.png?v=350">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=300">
-<link rel="stylesheet" href="tutorial.css?v=300">
+<link rel="stylesheet" href="app.css?v=350">
+<link rel="stylesheet" href="tutorial.css?v=350">
 </head>
 <body class="is-home">
-<script src="shell.js?v=300"></script>
-<script src="convertidor.js?v=300" defer></script>
+<script src="shell.js?v=350"></script>
+<script src="convertidor.js?v=350" defer></script>
 <main id="contenido">
 <div id="circlesView" class="home">
   <h1 class="sr-only">Círculos de acordes para guitarra y piano</h1>
   <canvas id="vis" aria-hidden="true"></canvas>
 
-  <div class="tonal" id="tonalidad" role="group" aria-label="Tonalidad">
-    <button type="button" id="keyPrev" aria-label="Tonalidad anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <button type="button" id="keyBtn" aria-expanded="false"><span id="keyNote" aria-live="polite"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
-    <button type="button" id="keyNext" aria-label="Tonalidad siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div class="top-pick" id="tonalidad" role="group" aria-label="Nota del círculo">
+    <div class="seg" id="modo" role="group" aria-label="Mayor o menor"></div>
+    <div class="notas" id="notas" role="group" aria-label="Nota"></div>
   </div>
 
   <div class="wheel" id="rueda">
     <button class="hub" id="hub" type="button"></button>
     <div id="chordRow" role="group" aria-label="Los siete acordes de la tonalidad"></div>
-    <div id="keyRing" role="group" aria-label="Las 24 tonalidades" hidden></div>
   </div>
 
   <div class="dock" id="dock" role="group" aria-label="Ver">
@@ -64,16 +62,17 @@
 </div>
 </main>
 <div class="toast" id="toast" role="status"></div>
-<script src="anillo.js?v=300"></script>
-<script src="circulos.js?v=300" defer></script>
-<script src="gift-ui.js?v=300" defer></script>
-<script src="chords-library.js?v=300" defer></script>
-<script src="piano-sound.js?v=300" defer></script>
-<script src="guitarra.js?v=300" defer></script>
-<script src="piano-voicing.js?v=300" defer></script>
-<script src="share.js?v=300" defer></script>
-<script src="favoritos.js?v=300" type="module"></script>
-<script src="tutorial.js?v=300" defer></script>
-<script src="leave-guard.js?v=300" defer></script>
+<script src="notas.js?v=350"></script>
+<script src="anillo.js?v=350"></script>
+<script src="circulos.js?v=350" defer></script>
+<script src="gift-ui.js?v=350" defer></script>
+<script src="chords-library.js?v=350" defer></script>
+<script src="piano-sound.js?v=350" defer></script>
+<script src="guitarra.js?v=350" defer></script>
+<script src="piano-voicing.js?v=350" defer></script>
+<script src="share.js?v=350" defer></script>
+<script src="favoritos.js?v=350" type="module"></script>
+<script src="tutorial.js?v=350" defer></script>
+<script src="leave-guard.js?v=350" defer></script>
 </body>
 </html>

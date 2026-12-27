@@ -1,5 +1,5 @@
 /* Círculos Music · página principal
-   La rueda muestra los siete acordes de la tonalidad. El nombre de arriba abre las veinticuatro tonalidades en la misma rueda.
+   La rueda muestra los siete acordes de la tonalidad. Arriba están siempre las doce notas: se toca una y la rueda cambia.
    Guitarra, Piano y Progresiones se abren a un lado (o abajo en el teléfono) sin tapar la rueda. */
 (()=>{
 'use strict';
@@ -25,7 +25,7 @@ const QUALITY={major:'mayor',minor:'menor',diminished:'disminuido'};
 /* ───────── Estado ───────── */
 const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
 const NOTATION_KEY='circulos-notation',KEY_KEY='circulos-key';
-const state={mode:'major',keyIndex:0,degree:0,inversion:0,pos:0,view:null,keys:false,notation:store.get(NOTATION_KEY)==='latin'?'latin':'english'};
+const state={mode:'major',keyIndex:0,degree:0,inversion:0,pos:0,view:null,notation:store.get(NOTATION_KEY)==='latin'?'latin':'english'};
 (()=>{const s=(store.get(KEY_KEY)||'').split(':');if(s[0]==='minor'||s[0]==='major'){state.mode=s[0];const i=Number(s[1]);if(i>=0&&i<12)state.keyIndex=i;}})();
 let startView=null;
 (()=>{                                       // enlaces compartidos: ?tono=G&escala=menor&acorde=5&inst=piano
@@ -37,7 +37,7 @@ let startView=null;
 })();
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-const el={home:$('circlesView'),wheel:$('rueda'),hub:$('hub'),row:$('chordRow'),ring:$('keyRing'),keyBtn:$('keyBtn'),keyNote:$('keyNote'),dock:$('dock'),panel:$('panel'),inst:$('instrumento'),progsBox:$('progresiones'),progs:$('progList'),
+const el={home:$('circlesView'),wheel:$('rueda'),hub:$('hub'),row:$('chordRow'),top:$('tonalidad'),dock:$('dock'),panel:$('panel'),inst:$('instrumento'),progsBox:$('progresiones'),progs:$('progList'),
   title:$('circleChordTitle'),guitarPanel:$('guitarPanel'),pianoPanel:$('pianoPanel'),piano:$('pianoKeyboard'),pianoNotes:$('pianoVoicingText'),neck:$('neck'),pick:$('posPick'),posLabel:$('posLabel')};
 
 const key=()=>KEYSETS[state.mode][state.keyIndex],mode=()=>MODES[state.mode];
@@ -48,8 +48,6 @@ const symbol=c=>note(c.root)+(c.quality==='minor'?'m':c.quality==='diminished'?'
 const longName=c=>`${note(c.root)} ${QUALITY[c.quality]}`;
 const tonicPc=()=>PC[key().tonic];
 const tone=i=>`var(--n${i})`;
-/* La rueda de tonalidades: afuera las mayores y adentro su relativa menor */
-const slotOfKey=()=>state.mode==='major'?state.keyIndex:12+(state.keyIndex+9)%12;
 const NS='http://www.w3.org/2000/svg';
 const S=(n,a={},kids=[])=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);kids.forEach(c=>e.appendChild(c));return e;};
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5Z"/></svg>',STOP='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
@@ -71,7 +69,7 @@ const place={x:0,y:0,L:0,to:null};let homeX=0;
 function layout(){
   const W=innerWidth,H=innerHeight,x0=homeX=el.home.getBoundingClientRect().left,side=W>=900||(W>H&&W>=640),open=!!state.view;
   document.body.classList.toggle('panel-side',side);
-  const top=el.keyBtn.getBoundingClientRect().bottom+(H<520?0:8),pw=open&&side?el.panel.offsetWidth+28:0;
+  const top=el.top.getBoundingClientRect().bottom+(H<520?2:8),pw=open&&side?el.panel.offsetWidth+28:0;
   const bottom=open&&!side?H-el.panel.offsetHeight-14:(side||!open)?el.dock.getBoundingClientRect().top-10:H;
   const w=W-x0-pw,h=bottom-top;
   place.to={x:x0+w/2,y:top+h/2,L:Math.max(56,Math.min(w/2-10,h/2-4,W>=900?400:330)/1.52)};
@@ -87,30 +85,24 @@ vis=window.Anillo($('vis'),{frame(dt){
 new ResizeObserver(layout).observe(el.panel);addEventListener('resize',layout);
 
 function buildRing(){
-  el.ring.innerHTML=[0,1].map(r=>Array.from({length:12},(_,i)=>`<button type="button" class="key-btn${r?' in':''}" data-slot="${r*12+i}" style="--i:${i}"></button>`).join('')).join('');
   el.row.innerHTML=Array.from({length:7},(_,i)=>`<button type="button" class="bar" data-degree="${i}" style="--i:${i}"><span class="bar-name"></span></button>`).join('');
 }
 function paintRow(){
   chords().forEach((c,i)=>{const b=el.row.children[i],t=symbol(c);b.firstChild.textContent=t;b.style.setProperty('--n',t.length);b.setAttribute('aria-label',`${longName(c)}, ${c.functionName}`);});syncRow();
 }
-function syncRow(){[...el.row.children].forEach((b,i)=>{const on=i===state.degree;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});vis.i=state.degree;if(!state.keys)vis.to=state.degree*TAU/7-TAU/4;vis.poke();}
-function paintKeys(){
-  [...el.ring.children].forEach((b,s)=>{const m=s<12?'major':'minor',k=KEYSETS[m][s<12?s:(s+3)%12],t=note(k.tonic)+(m==='minor'?'m':'');b.textContent=t;b.style.setProperty('--n',t.length);b.setAttribute('aria-label',`${note(k.tonic)} ${MODES[m].label}`);const on=s===slotOfKey();b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
-  vis.key=slotOfKey();if(state.keys)vis.to=(slotOfKey()%12)*TAU/12-TAU/4;vis.poke();
-}
+function syncRow(){[...el.row.children].forEach((b,i)=>{const on=i===state.degree;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});vis.i=state.degree;vis.to=state.degree*TAU/7-TAU/4;vis.poke();}
+/* Arriba: las doce notas y Mayor o Menor */
+const indexOf=(m,pc)=>KEYSETS[m].findIndex(k=>PC[k.tonic]===pc);
+const paintNotas=window.Notas($('notas'),$('modo'),{name:pc=>note(KEYSETS[state.mode][indexOf(state.mode,pc)].tonic),
+  pick:pc=>setKey(state.mode,indexOf(state.mode,pc)),mode:m=>{if(m!==state.mode)setKey(m,indexOf(m,tonicPc()));}});
 function paintHub(){
-  const c=selected(),k=key(),t=state.keys?note(k.tonic):symbol(c);
-  el.hub.innerHTML=`<strong style="--n:${t.length}">${t}</strong><span>${state.keys?mode().label:c.notes.map(note).join('&ensp;')}</span>`;
-  el.hub.setAttribute('aria-label',state.keys?`${note(k.tonic)} ${mode().label}, ver sus acordes`:`Escuchar ${longName(c)}`);
+  const c=selected(),t=symbol(c);
+  el.hub.innerHTML=`<strong style="--n:${t.length}">${t}</strong><span>${c.notes.map(note).join('&ensp;')}</span>`;
+  el.hub.setAttribute('aria-label',`Escuchar ${longName(c)}`);
   el.hub.classList.remove('in');void el.hub.offsetWidth;el.hub.classList.add('in');
 }
-function setKeys(open){
-  if(open===state.keys)return;state.keys=open;vis.k=open?1:0;stopProg();
-  el.row.hidden=open;el.ring.hidden=!open;el.keyBtn.setAttribute('aria-expanded',String(open));el.home.classList.toggle('is-keys',open);
-  paintKeys();syncRow();paintHub();
-}
-function setKey(slot,{play=true}={}){
-  stopProg();state.mode=slot<12?'major':'minor';state.keyIndex=slot<12?slot:(slot+3)%12;
+function setKey(m,i,{play=true}={}){
+  stopProg();state.mode=m;state.keyIndex=i;
   state.degree=0;state.inversion=0;state.pos=0;store.set(KEY_KEY,`${state.mode}:${state.keyIndex}`);render();
   if(play)sound(selected(),{changed:true});
 }
@@ -122,33 +114,30 @@ function pickDegree(i){
 (()=>{
   let drag=null;
   const at=e=>{const dx=e.clientX-place.x,dy=e.clientY-place.y,r=Math.hypot(dx,dy)/place.L,a=(Math.atan2(dy,dx)+TAU/4+TAU)%TAU;
-    if(state.keys)return r>.54&&r<1.42?(r<.893?12:0)+Math.round(a/(TAU/12))%12:-1;
     return r>.76&&r<1.52?Math.round(a/(TAU/7))%7:-1;};
   el.wheel.addEventListener('pointerdown',e=>{
     if(e.button>0)return;const i=at(e);if(i<0)return;e.preventDefault();tapped=Date.now();
     drag={id:e.pointerId,i};try{el.wheel.setPointerCapture(e.pointerId);}catch(x){}
-    stopProg();state.keys?setKey(i):pickDegree(i);
+    stopProg();pickDegree(i);
   });
-  el.wheel.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const i=at(e);if(i<0||i===drag.i)return;drag.i=i;navigator.vibrate?.(4);state.keys?setKey(i):pickDegree(i);});
-  const end=e=>{if(!drag||e.pointerId!==drag.id)return;drag=null;if(state.keys&&e.type==='pointerup')setTimeout(()=>{if(!drag)setKeys(false);},420);};
+  el.wheel.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const i=at(e);if(i<0||i===drag.i)return;drag.i=i;navigator.vibrate?.(4);pickDegree(i);});
+  const end=e=>{if(!drag||e.pointerId!==drag.id)return;drag=null;};
   el.wheel.addEventListener('pointerup',end);el.wheel.addEventListener('pointercancel',end);
   let tapped=0;                              // teclado y lectores de pantalla
   el.wheel.addEventListener('click',e=>{
-    if(e.target.closest('.hub')){stopProg();if(state.keys)setKeys(false);else sound(selected());return;}
+    if(e.target.closest('.hub')){stopProg();sound(selected());return;}
     if(Date.now()-tapped<900)return;
-    const b=e.target.closest('[data-degree],[data-slot]');if(!b)return;stopProg();
-    if(b.dataset.slot!==undefined){setKey(Number(b.dataset.slot));setKeys(false);}else pickDegree(Number(b.dataset.degree));
+    const b=e.target.closest('[data-degree]');if(!b)return;stopProg();
+    pickDegree(Number(b.dataset.degree));
   });
 })();
-el.keyBtn.addEventListener('click',()=>setKeys(!state.keys));
-const step=d=>{const s=slotOfKey();setKey((s<12?0:12)+(s%12+d+12)%12);};
-$('keyPrev').addEventListener('click',()=>step(-1));$('keyNext').addEventListener('click',()=>step(1));
+const step=d=>setKey(state.mode,indexOf(state.mode,(tonicPc()+d+12)%12));
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||document.body.classList.contains('tuto-on')||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName||''))return;
-  if(e.key>='1'&&e.key<='7'){if(!state.keys)pickDegree(e.key-1);}
+  if(e.key>='1'&&e.key<='7')pickDegree(e.key-1);
   else if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);
   else if(e.key===' '&&!e.target.closest?.('button,a')){e.preventDefault();sound(selected());}
-  else if(e.key==='Escape'){if(state.keys)setKeys(false);else if(state.view&&!document.querySelector('.side-menu.open,#gift-ui-portal.open'))setView(null);}
+  else if(e.key==='Escape'){if(state.view&&!document.querySelector('.side-menu.open,#gift-ui-portal.open'))setView(null);}
 });
 
 /* ═════════ Escala y progresiones ═════════ */
@@ -245,7 +234,7 @@ function renderNeck(animate=true){
   n.barre.style.opacity=show?1:0;
   if(show){const a=idx[0],z=idx[idx.length-1];n.barre.setAttribute('height',n.fy(z)-n.fy(a)+n.GAP*.62);n.barre.style.transform=`translate(${n.NUT+(lo-.5)*n.FW-n.GAP*.31}px,${n.fy(a)-n.GAP*.31}px)`;}
   n.svg.setAttribute('aria-label',`${longName(c)}, posición ${state.pos+1}: trastes de la 1.ª a la 6.ª cuerda ${fr.map(f=>f===null?'no se toca':f).join(', ')}`);
-  el.posLabel.textContent=`Posición ${state.pos+1} de ${entry.p.length}`+(show?`, con cejilla en el traste ${lo}`:lo>3?`, desde el traste ${lo}`:', al inicio del mástil');
+  el.posLabel.textContent=`Posición ${state.pos+1} de ${entry.p.length}`+(show?`, con puente en el traste ${lo}`:lo>3?`, desde el traste ${lo}`:', al inicio del mástil');
   if(el.pick.dataset.id!==entry.id){el.pick.dataset.id=entry.id;el.pick.innerHTML=entry.p.map((q,i)=>{const o=tokens(q).filter(f=>f>0);return `<button type="button" data-p="${i}" aria-label="Posición ${i+1}, traste ${Math.min(...o)}">${i+1}</button>`;}).join('');}
   [...el.pick.children].forEach((x,i)=>{x.classList.toggle('active',i===state.pos);x.setAttribute('aria-pressed',String(i===state.pos));});
 }
@@ -308,7 +297,7 @@ document.querySelectorAll('[data-inversion]').forEach(b=>b.addEventListener('cli
 let hideTimer=0;
 function setView(v){
   const was=state.view;state.view=v;clearTimeout(hideTimer);
-  if(was==='progs'&&v!=='progs')stopProg();if(v)setKeys(false);
+  if(was==='progs'&&v!=='progs')stopProg();
   const fill=()=>{el.inst.hidden=!(v==='guitar'||v==='piano');el.guitarPanel.hidden=v!=='guitar';el.pianoPanel.hidden=v!=='piano';el.progsBox.hidden=v!=='progs';};
   if(v){fill();el.panel.setAttribute('aria-labelledby','circleChordTitle');el.panel.scrollTop=0;}else hideTimer=setTimeout(fill,480);     // al cerrar, el contenido se va con el panel
   document.body.classList.toggle('with-panel',!!v);el.panel.inert=!v;
@@ -321,11 +310,10 @@ $('panelClose').addEventListener('click',()=>setView(null));
 
 document.addEventListener('circulos:notation',e=>{state.notation=e.detail==='latin'?'latin':'english';const p=state.pos;render();state.pos=p;renderNeck(false);});
 function render(){
-  el.keyNote.innerHTML=`${note(key().tonic)} <i>${mode().label}</i>`;
-  paintRow();paintKeys();renderProgs();renderChord();
+  paintNotas(tonicPc(),state.mode);paintRow();renderProgs();renderChord();
 }
 const PUBLIC=location.protocol.startsWith('http')?location.origin+location.pathname:'https://la86926.github.io/Circulos-music/';
-window.Circulos={view:setView,keys:setKeys,share(){
+window.Circulos={view:setView,share(){
   const c=selected(),url=new URL(PUBLIC);
   url.searchParams.set('tono',key().tonic);if(state.mode==='minor')url.searchParams.set('escala','menor');
   url.searchParams.set('acorde',String(c.index+1));if(pianoOpen())url.searchParams.set('inst','piano');
