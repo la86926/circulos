@@ -3,11 +3,11 @@
    Páginas: primero la red (siempre lo más nuevo) y, sin conexión, la copia guardada.
    Archivos: la copia guardada al instante y se actualiza en segundo plano. */
 const PREFIX='circulos3'+self.location.pathname.replace(/sw\.js$/,'');       // una copia por sitio: no se borran entre ellos
-const VERSION=PREFIX+'350';
+const VERSION=PREFIX+'360';
 const CORE=[
-  './','index.html','canciones.html','acordes.html','favoritos.html','mi-id.html','manifest.webmanifest',
-  'app.css','canciones.css','tutorial.css',
-  'shell.js','notas.js','anillo.js','teoria.js','banda.js','canciones.js','circulos.js','chords-library.js','guitarra.js','piano-sound.js','piano-voicing.js',
+  './','index.html','acordes.html','favoritos.html','mi-id.html','manifest.webmanifest',
+  'app.css','tutorial.css',
+  'shell.js','notas.js','anillo.js','circulos.js','chords-library.js','guitarra.js','piano-sound.js','piano-voicing.js',
   'convertidor.js','gift-ui.js','share.js','favoritos.js','tutorial.js','leave-guard.js',
   'chords-data.json','regalo-320.webp','regalo-640.webp',
   'fonts/space-grotesk.woff2','fonts/alteraciones.woff2',
