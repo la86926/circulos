@@ -1,131 +1,169 @@
 /* Círculos Music · lo común a todas las páginas
-   Tema claro/oscuro, logo según el tema, menú lateral, aviso breve (toast),
-   modo sin internet (service worker) y la opción opcional de instalar como app. */
+   Menú siempre a la izquierda (fijo en computadora, se desliza en el teléfono), tema claro/oscuro,
+   sin zoom, aviso breve, modo sin internet e instalar. */
 (()=>{
 'use strict';
+const VERSION='3.0.0';
 const root=document.documentElement,media=matchMedia('(prefers-color-scheme: dark)');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const store={get(k){try{return localStorage.getItem(k);}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
-const LOGO={light:'logo.svg?v=3',dark:'logo-dark.svg?v=3'};
+const here=root.dataset.page||location.pathname.split('/').pop()||'index.html';
+
+/* ───────── Color de la barra del navegador ───────── */
+const paintBar=()=>{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=getComputedStyle(root).getPropertyValue('--bar').trim()||'#e6edff';};
+window.CirculosColor={of:()=>'var(--note)',set(){}};
+
+/* ───────── Sin zoom: se siente como app y no se recarga por accidente ───────── */
+for(const type of ['gesturestart','gesturechange','gestureend'])document.addEventListener(type,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1&&!e.target.closest?.('[data-pinch]'))e.preventDefault();},{passive:false});
+document.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey)e.preventDefault();},{passive:false});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','-','=','0'].includes(e.key))e.preventDefault();});
+let lastTouchEnd=0;
+document.addEventListener('touchend',e=>{const now=Date.now();if(now-lastTouchEnd<320&&!e.target.closest?.('#pianoKeyboard,#rueda,#neck,.progs,.lib-piano,input,textarea,select'))e.preventDefault();lastTouchEnd=now;},{passive:false});
+if(/CriOS/i.test(navigator.userAgent))root.classList.add('chrome-ios');
+
+/* ───────── Iconos ───────── */
+const MARK='<svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path fill="#2456ea" stroke="#2456ea" stroke-width="3" stroke-linejoin="round" d="M21.37 5.56A28.5 28.5 0 0 1 42.63 5.56L37.84 15.50A17.5 17.5 0 0 0 26.16 15.50Z"/><path fill="#a9c6ff" stroke="#a9c6ff" stroke-width="3" stroke-linejoin="round" d="M46.05 7.20A28.5 28.5 0 0 1 59.30 23.82L48.54 26.28A17.5 17.5 0 0 0 41.26 17.15Z"/><path fill="#b3b4ff" stroke="#b3b4ff" stroke-width="3" stroke-linejoin="round" d="M60.15 27.52A28.5 28.5 0 0 1 55.42 48.24L46.79 41.36A17.5 17.5 0 0 0 49.38 29.98Z"/><path fill="#c9b2ff" stroke="#c9b2ff" stroke-width="3" stroke-linejoin="round" d="M53.05 51.22A28.5 28.5 0 0 1 33.90 60.44L33.90 49.40A17.5 17.5 0 0 0 44.42 44.33Z"/><path fill="#f0a9e2" stroke="#f0a9e2" stroke-width="3" stroke-linejoin="round" d="M30.10 60.44A28.5 28.5 0 0 1 10.95 51.22L19.58 44.33A17.5 17.5 0 0 0 30.10 49.40Z"/><path fill="#c9b2ff" stroke="#c9b2ff" stroke-width="3" stroke-linejoin="round" d="M8.58 48.24A28.5 28.5 0 0 1 3.85 27.52L14.62 29.98A17.5 17.5 0 0 0 17.21 41.36Z"/><path fill="#adbdff" stroke="#adbdff" stroke-width="3" stroke-linejoin="round" d="M4.70 23.82A28.5 28.5 0 0 1 17.95 7.20L22.74 17.15A17.5 17.5 0 0 0 15.46 26.28Z"/></svg>';
+const I={
+  sun:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.4" fill="currentColor"/><path d="M12 2v3M12 19v3M4.9 4.9 7 7M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.6 8.6 0 1 1 9.4 3.5a7 7 0 0 0 11.1 11.1Z"/></svg>',
+  auto:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 3.4v17.2A8.6 8.6 0 0 0 12 3.4Z" fill="currentColor"/></svg>',
+  close:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>',
+  circles:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle class="dot" cx="12" cy="12" r="3.4"/></svg>',
+  chords:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h16M4 5v14M12 5v14M20 5v14"/><circle class="dot" cx="8" cy="12" r="2.6"/><circle class="dot" cx="16" cy="5" r="2.6"/></svg>',
+  menu:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h10"/></svg>',
+  install:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 10.5l5 5 5-5M4 20.5h16"/></svg>'
+};
+const THEME={light:[I.sun,'Claro'],dark:[I.moon,'Oscuro'],system:[I.auto,'Auto']};
+
+/* ───────── Cabecera, menú y pie ───────── */
+const SECTIONS=[{href:'index.html',title:'Círculos',icon:I.circles},{href:'acordes.html',title:'Acordes',icon:I.chords}];
+function buildChrome(){
+  if(document.getElementById('appHeader'))return;
+  const skip=document.createElement('a');skip.className='skip';skip.href='#contenido';skip.textContent='Saltar al contenido';
+  const header=document.createElement('header');header.className='app-header';header.id='appHeader';
+  header.innerHTML=`<button class="head-btn" id="menuBtn" type="button" aria-label="Abrir menú" aria-controls="sideMenu" aria-expanded="false">${I.menu}</button>
+    <a class="brand-wrap" href="index.html" aria-label="Círculos Music, ir al inicio">${MARK}<span>Círculos</span></a>
+    <div class="head-tools" id="headTools"></div>`;
+  const backdrop=document.createElement('div');backdrop.className='menu-backdrop';backdrop.id='menuBackdrop';backdrop.setAttribute('aria-hidden','true');
+  const menu=document.createElement('aside');menu.className='side-menu';menu.id='sideMenu';menu.setAttribute('aria-label','Menú');
+  menu.innerHTML=`<div class="side-menu-head"><a class="side-menu-brand" href="index.html">${MARK}<strong>Círculos</strong></a>
+      <button class="head-btn" id="menuCloseBtn" type="button" aria-label="Cerrar menú">${I.close}</button></div>
+    <nav class="app-picker" aria-label="Secciones">${SECTIONS.map(s=>`<a class="app-choice${s.href===here?' active':''}" href="${s.href}"${s.href===here?' aria-current="page"':''}><span class="app-choice-icon">${s.icon}</span><strong>${s.title}</strong></a>`).join('')}</nav>
+    <div class="menu-foot">
+      <gift-card-widget></gift-card-widget>
+      <div class="menu-theme" role="group" aria-label="Apariencia">${Object.entries(THEME).map(([k,[ic,t]])=>`<button type="button" data-theme-choice="${k}">${ic}<span>${t}</span></button>`).join('')}</div>
+      <div class="menu-theme menu-notes" role="group" aria-label="Nombre de las notas"><button type="button" data-notes="english">C D E</button><button type="button" data-notes="latin">DO RE MI</button></div>
+      <p class="menu-version">Piano: Salamander Grand Piano V3, de Alexander Holm (CC BY 3.0) · v${VERSION}</p>
+    </div>`;
+  document.body.prepend(skip,header,backdrop,menu);
+}
+buildChrome();
+
+/* ───────── Nombre de las notas: vale para toda la web ───────── */
+function paintNotes(){const v=store.get('circulos-notation')==='latin'?'latin':'english';document.querySelectorAll('[data-notes]').forEach(b=>{const on=b.dataset.notes===v;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-notes]');if(!b)return;store.set('circulos-notation',b.dataset.notes);paintNotes();document.dispatchEvent(new CustomEvent('circulos:notation',{detail:b.dataset.notes}));});
+paintNotes();
 
 /* ───────── Tema ───────── */
 const currentTheme=()=>store.get('circulos-theme')||'system';
 function paintTheme(choice=currentTheme()){
-  const resolved=choice==='system'?(media.matches?'dark':'light'):choice;
-  root.dataset.theme=resolved;
-  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=resolved==='dark'?'#0e1116':'#f4f6f9';
-  document.querySelectorAll('img[data-logo]').forEach(img=>{const src=LOGO[resolved];if(!img.src.endsWith(src))img.src=src;});
-  document.querySelectorAll('[data-theme-choice]').forEach(b=>b.classList.toggle('active',b.dataset.themeChoice===choice));
+  root.dataset.theme=choice==='system'?(media.matches?'dark':'light'):choice;
+  paintBar();
+  document.querySelectorAll('[data-theme-choice]').forEach(b=>{const on=b.dataset.themeChoice===choice;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
+  document.dispatchEvent(new CustomEvent('circulos:theme'));
 }
-document.querySelectorAll('[data-theme-choice]').forEach(b=>b.addEventListener('click',()=>{store.set('circulos-theme',b.dataset.themeChoice);paintTheme(b.dataset.themeChoice);}));
+function setTheme(choice){store.set('circulos-theme',choice);paintTheme(choice);}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-theme-choice]');if(b)setTheme(b.dataset.themeChoice);});
 media.addEventListener?.('change',()=>{if(currentTheme()==='system')paintTheme('system');});
 paintTheme();
 
-/* ───────── Menú lateral ───────── */
+/* ───────── Menú ───────── */
 const menu=document.getElementById('sideMenu'),backdrop=document.getElementById('menuBackdrop'),menuBtn=document.getElementById('menuBtn'),closeBtn=document.getElementById('menuCloseBtn');
+const wide=matchMedia('(min-width:1080px)');        // en computadora el menú está siempre a la vista
 function toggleMenu(open){
+  if(wide.matches)open=false;
+  const was=menu.classList.contains('open');
   document.body.classList.toggle('menu-open',open);
-  menu?.classList.toggle('open',open);backdrop?.classList.toggle('open',open);
-  menu?.setAttribute('aria-hidden',String(!open));backdrop?.setAttribute('aria-hidden',String(!open));
-  menuBtn?.setAttribute('aria-expanded',String(open));
+  menu.classList.toggle('open',open);backdrop.classList.toggle('open',open);
+  const off=!open&&!wide.matches;menu.inert=off;menu.setAttribute('aria-hidden',String(off));
+  menuBtn.setAttribute('aria-expanded',String(open));
+  if(open)setTimeout(()=>closeBtn.focus({preventScroll:true}),80);else if(was&&!wide.matches)menuBtn.focus({preventScroll:true});
 }
-menuBtn?.addEventListener('click',()=>toggleMenu(true));
-closeBtn?.addEventListener('click',()=>toggleMenu(false));
-backdrop?.addEventListener('click',()=>toggleMenu(false));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleMenu(false);});
-
-/* Las mismas opciones en todas las páginas, siempre en el mismo orden.
-   Si alguna página no trae una de las secciones principales, se agrega aquí. */
-const ICON_SECTION={
-  'index.html':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-opacity=".35"/><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="4" r="1.7"/><circle cx="18.9" cy="8" r="1.7"/><circle cx="18.9" cy="16" r="1.7"/><circle cx="12" cy="20" r="1.7"/><circle cx="5.1" cy="16" r="1.7"/><circle cx="5.1" cy="8" r="1.7"/></svg>',
-  'acordes.html':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M10.67 4v16M15.33 4v16M20 4v16" stroke-opacity=".5"/><path d="M6 4h14" stroke-width="2.4"/><path d="M6 9h14M6 14h14M6 19h14" stroke-opacity=".3"/><circle class="dot" cx="10.67" cy="11.5" r="2"/><circle class="dot" cx="15.33" cy="16.5" r="2"/><circle class="dot" cx="20" cy="6.5" r="2"/></svg>',
-};
-const SECTIONS=[
-  {href:'index.html',title:'Círculos',subtitle:'Tonalidades, sus 7 acordes y posiciones.'},
-  {href:'acordes.html',title:'Acordes',subtitle:'Biblioteca de acordes de guitarra y piano.'}
-];
-const MENU_ORDER=['idMenuItem','index.html','acordes.html','convMenuItem','favMenuItem','installItem','tuto'];
-const here=(location.pathname.split('/').pop()||'index.html');
-function menuKey(el){return el.classList.contains('tuto-menu-item')?'tuto':(el.id||el.getAttribute('href')||'');}
+toggleMenu(false);wide.addEventListener?.('change',()=>toggleMenu(false));
+(()=>{                                                  // en el teléfono también se cierra deslizando hacia la izquierda
+  let x=0,y=0;menu.addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY;},{passive:true});
+  menu.addEventListener('touchend',e=>{const t=e.changedTouches[0];if(x-t.clientX>60&&Math.abs(t.clientY-y)<50)toggleMenu(false);},{passive:true});
+})();
+menuBtn.addEventListener('click',()=>toggleMenu(true));
+closeBtn.addEventListener('click',()=>toggleMenu(false));
+backdrop.addEventListener('click',()=>toggleMenu(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('open'))toggleMenu(false);});
+const MENU_ORDER=['index.html','acordes.html','favMenuItem','idMenuItem','convMenuItem','installItem','tuto'];
+const menuKey=el=>el.classList.contains('tuto-menu-item')?'tuto':(el.id||el.getAttribute('href')||'');
 function sortMenu(){
-  const picker=document.querySelector('.app-picker');if(!picker)return;
-  const items=[...picker.children];
-  const rank=el=>{const i=MENU_ORDER.indexOf(menuKey(el));return i<0?MENU_ORDER.length:i;};
+  const p=document.querySelector('.app-picker');if(!p)return;
+  const items=[...p.children],rank=el=>{const i=MENU_ORDER.indexOf(menuKey(el));return i<0?MENU_ORDER.length:i;};
   const sorted=[...items].sort((a,b)=>rank(a)-rank(b));
-  if(sorted.some((el,i)=>el!==items[i]))sorted.forEach(el=>picker.appendChild(el));
+  if(sorted.some((el,i)=>el!==items[i]))sorted.forEach(el=>p.appendChild(el));
 }
-function ensureSections(){
-  const picker=document.querySelector('.app-picker');if(!picker)return;
-  SECTIONS.forEach(sec=>{
-    if(picker.querySelector(`.app-choice[href="${sec.href}"]`))return;
-    const a=document.createElement('a');a.className='app-choice'+(sec.href===here?' active':'');a.href=sec.href;
-    if(sec.href===here)a.setAttribute('aria-current','page');
-    a.innerHTML=`<span class="app-choice-icon">${ICON_SECTION[sec.href]}</span><strong>${sec.title}</strong><small>${sec.subtitle}</small>`;
-    picker.appendChild(a);
-  });
-  sortMenu();
-  new MutationObserver(sortMenu).observe(picker,{childList:true});
-}
-ensureSections();
-
-/* Agrega una opción al menú (la usan favoritos, tutorial e instalar) */
-function addMenuItem({id,icon,title,subtitle,onClick,before}){
-  const picker=document.querySelector('.app-picker');if(!picker||document.getElementById(id))return null;
+const picker=document.querySelector('.app-picker');
+if(picker)new MutationObserver(sortMenu).observe(picker,{childList:true});
+function addMenuItem({id,icon,title,onClick,before}){
+  const p=document.querySelector('.app-picker');if(!p||document.getElementById(id))return null;
   const item=document.createElement('button');item.type='button';item.id=id;item.className='app-choice app-extra';
-  item.innerHTML=`<span class="app-choice-icon">${icon}</span><strong>${title}</strong>${subtitle?`<small>${subtitle}</small>`:''}`;
-  item.addEventListener('click',()=>{toggleMenu(false);setTimeout(onClick,280);});
-  const ref=before?picker.querySelector(before):null;
-  ref?picker.insertBefore(item,ref):picker.appendChild(item);
+  item.innerHTML=`<span class="app-choice-icon">${icon}</span><strong>${title}</strong>`;
+  item.addEventListener('click',()=>{toggleMenu(false);setTimeout(onClick,wide.matches?0:320);});
+  const ref=before?p.querySelector(before):null;ref?p.insertBefore(item,ref):p.appendChild(item);
   return item;
 }
+
+/* ───────── La cabecera del teléfono toma fondo al bajar ───────── */
+{const h=document.getElementById('appHeader'),up=()=>h.classList.toggle('moved',scrollY>6);addEventListener('scroll',up,{passive:true});up();}
 
 /* ───────── Aviso breve ───────── */
 let toastTimer=0;
 function toast(message){
   let t=document.getElementById('toast');
   if(!t){t=document.createElement('div');t.id='toast';t.className='toast';t.setAttribute('role','status');document.body.appendChild(t);}
-  t.textContent=message;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
+  t.textContent=String(message).replace(/\.$/,'');t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2200);
 }
 
-/* ───────── Sin internet: la web queda guardada en el dispositivo ───────── */
-if('serviceWorker' in navigator&&location.protocol!=='file:'){
-  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-}
-
-/* ───────── Instalar como app (solo si la persona quiere) ───────── */
+/* ───────── Sin internet e instalar ───────── */
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-const ICON_INSTALL='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M12 8v6.5M9.2 11.8 12 14.6l2.8-2.8"/></svg>';
 let deferredPrompt=null;
 addEventListener('beforeinstallprompt',e=>{
   e.preventDefault();deferredPrompt=e;
-  addMenuItem({id:'installItem',icon:ICON_INSTALL,title:'Instalar app',subtitle:'Úsala desde tu pantalla de inicio.',onClick:async()=>{
-    if(!deferredPrompt)return;deferredPrompt.prompt();const choice=await deferredPrompt.userChoice.catch(()=>null);
-    if(choice?.outcome==='accepted')document.getElementById('installItem')?.remove();deferredPrompt=null;
+  addMenuItem({id:'installItem',icon:I.install,title:'Instalar app',onClick:async()=>{
+    if(!deferredPrompt)return;deferredPrompt.prompt();const c=await deferredPrompt.userChoice.catch(()=>null);
+    if(c?.outcome==='accepted')document.getElementById('installItem')?.remove();deferredPrompt=null;
   }});
 });
-addEventListener('appinstalled',()=>{document.getElementById('installItem')?.remove();toast('¡Listo! Ya está en tu pantalla de inicio.');});
+addEventListener('appinstalled',()=>{document.getElementById('installItem')?.remove();toast('Ya está en tu pantalla de inicio');});
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 function iosHelp(){
   let sheet=document.getElementById('installSheet');
   if(!sheet){
     sheet=document.createElement('div');sheet.id='installSheet';sheet.className='app-sheet';
     sheet.innerHTML=`<div class="app-sheet-backdrop" data-close></div><section class="app-sheet-card" role="dialog" aria-modal="true" aria-labelledby="installTitle">
-      <button class="app-sheet-close" type="button" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      <button class="app-sheet-close" type="button" data-close aria-label="Cerrar">${I.close}</button>
       <h2 id="installTitle">Instalar en tu iPhone</h2>
-      <ol class="install-steps"><li>Toca el botón <b>Compartir</b> <svg class="ios-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8"/></svg> de Safari.</li><li>Elige <b>Agregar a inicio</b>.</li><li>Toca <b>Agregar</b>. Se abrirá como una app, también sin internet.</li></ol>
-    </section>`;
+      <ol class="install-steps"><li>Toca el botón <b>Compartir</b> <svg class="ios-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8"/></svg> de Safari</li><li>Elige <b>Agregar a inicio</b></li><li>Toca <b>Agregar</b> y se abrirá como una app, también sin internet</li></ol></section>`;
     document.body.appendChild(sheet);
     sheet.addEventListener('click',e=>{if(e.target.closest('[data-close]'))sheet.classList.remove('open');});
   }
   requestAnimationFrame(()=>sheet.classList.add('open'));
 }
-if(isIOS&&!standalone)addEventListener('DOMContentLoaded',()=>setTimeout(()=>addMenuItem({id:'installItem',icon:ICON_INSTALL,title:'Instalar app',subtitle:'Úsala desde tu pantalla de inicio.',onClick:iosHelp}),0));
+document.addEventListener('click',e=>{
+  if(!e.target.closest?.('.brand-wrap,.side-menu-brand'))return;
+  if(here==='index.html'){e.preventDefault();toggleMenu(false);scrollTo({top:0,behavior:reduced.matches?'auto':'smooth'});}
+});
 
-/* El logo de la barra de arriba lleva al inicio (en el inicio, sube al principio de la página) */
-(()=>{const bw=document.querySelector('.app-header .brand-wrap');if(!bw||bw.tagName==='A')return;
-  const a=document.createElement('a');a.href='index.html';a.className=bw.className;a.setAttribute('aria-label','Ir al inicio');
-  while(bw.firstChild)a.appendChild(bw.firstChild);bw.replaceWith(a);
-  const home=/(^|\/)(index\.html)?$/.test(location.pathname);
-  a.addEventListener('click',e=>{if(home){e.preventDefault();scrollTo({top:0,behavior:'smooth'});}});
-})();
-window.CirculosShell={toast,addMenuItem,toggleMenu,paintTheme};
+function ready(){
+  sortMenu();paintBar();
+  if(isIOS&&!standalone)addMenuItem({id:'installItem',icon:I.install,title:'Instalar app',onClick:iosHelp});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
+window.CirculosShell={toast,addMenuItem,toggleMenu,paintTheme,version:VERSION,introDone:Promise.resolve()};
 })();

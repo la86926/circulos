@@ -1,76 +1,45 @@
 <!DOCTYPE html>
-<html lang="es" data-theme="light">
+<html lang="es" data-theme="light" data-page="favoritos.html">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#f4f6f9">
-<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<meta http-equiv="Pragma" content="no-cache">
-<meta http-equiv="Expires" content="0">
-<meta name="description" content="Tus acordes guardados, en todos tus dispositivos.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Favoritos · Círculos Music">
-<meta property="og:description" content="Tus acordes guardados, en todos tus dispositivos.">
-<meta property="og:image" content="https://la86926.github.io/Circulos-music/og-image.png?v=4">
-<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e6edff">
 <title>Favoritos · Círculos Music</title>
-<link rel="icon" href="logo.svg?v=3" type="image/svg+xml">
-<link rel="icon" href="favicon-32.png?v=3" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<meta name="description" content="Tus acordes guardados de guitarra y piano, en todos tus dispositivos">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=12">
-<link rel="stylesheet" href="shell.css?v=4">
-<link rel="stylesheet" href="chords-library.css?v=15">
-<link rel="stylesheet" href="polish.css?v=21">
-<link rel="stylesheet" href="tutorial.css?v=5">
+<link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css?v=300">
+<link rel="stylesheet" href="tutorial.css?v=300">
 </head>
 <body>
-<header class="app-header">
-  <div class="header-inner appearance-header">
-    <button class="icon-btn" id="menuBtn" type="button" aria-label="Abrir menú" aria-controls="sideMenu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7.5h16M4 12h11M4 16.5h16"/></svg></button>
-    <div class="brand-wrap"><img data-logo src="logo.svg?v=3" alt="" class="brand-icon" width="34" height="34"><h2 class="brand">Círculos<span class="brand-sub"> Music</span></h2></div>
-    <div class="theme-switch" role="group" aria-label="Apariencia">
-      <button class="theme-choice" data-theme-choice="light" type="button" aria-label="Modo claro" title="Claro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg><span>Claro</span></button>
-      <button class="theme-choice" data-theme-choice="dark" type="button" aria-label="Modo oscuro" title="Oscuro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"/></svg><span>Oscuro</span></button>
-      <button class="theme-choice" data-theme-choice="system" type="button" aria-label="Usar apariencia del sistema" title="Sistema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Sistema</span></button>
-    </div>
-  </div>
-</header>
-<div class="menu-backdrop" id="menuBackdrop" aria-hidden="true"></div>
-<aside class="side-menu" id="sideMenu" aria-hidden="true" aria-label="Elegir herramienta">
-  <div class="side-menu-head">
-    <div class="side-menu-brand"><img data-logo src="logo.svg?v=3" alt="" width="40" height="40"><div><strong>Círculos Music</strong></div></div>
-    <button class="icon-btn" id="menuCloseBtn" type="button" aria-label="Cerrar menú"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-  </div>
-  <nav class="app-picker" aria-label="Herramientas">
-    <a class="app-choice" href="index.html"><span class="app-choice-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-opacity=".35"/><circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="4" r="1.7"/><circle cx="18.9" cy="8" r="1.7"/><circle cx="18.9" cy="16" r="1.7"/><circle cx="12" cy="20" r="1.7"/><circle cx="5.1" cy="16" r="1.7"/><circle cx="5.1" cy="8" r="1.7"/></svg></span><strong>Círculos</strong><small>Tonalidades, sus 7 acordes y posiciones.</small></a>
-    <a class="app-choice" href="acordes.html"><span class="app-choice-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M10.67 4v16M15.33 4v16M20 4v16" stroke-opacity=".5"/><path d="M6 4h14" stroke-width="2.4"/><path d="M6 9h14M6 14h14M6 19h14" stroke-opacity=".3"/><circle class="dot" cx="10.67" cy="11.5" r="2"/><circle class="dot" cx="15.33" cy="16.5" r="2"/><circle class="dot" cx="20" cy="6.5" r="2"/></svg></span><strong>Acordes</strong><small>Biblioteca de acordes de guitarra y piano.</small></a>
-  </nav>
-  <gift-card-widget></gift-card-widget>
-</aside>
-<main class="container app-view" id="favView">
-  <section class="hero library-hero">
-    <div>
-      <h1>Favoritos</h1>
-    </div>
+<script src="shell.js?v=300"></script>
+<script src="convertidor.js?v=300" defer></script>
+<main id="contenido">
+<div id="favView">
+  <section class="page-hero" aria-labelledby="pageTitle">
+    <h1 id="pageTitle">Favoritos</h1>
+    <p class="lede">Lo que guardas con el corazón</p>
   </section>
-  <section class="panel fav-page fav-list" aria-label="Tus acordes guardados">
+  <section class="page page-body fav-page fav-list" aria-label="Tus acordes guardados">
     <div class="fav-inst" id="favTabs" role="tablist" aria-label="Instrumento">
       <button type="button" role="tab" data-fav-tab="guitar" class="active" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 10.4 19.5 4.5M18 3l3 3"/><path d="M11.2 9.6c-1.6-.7-3.5-.3-4.7.9-1 1-1.3 2.3-1 3.5-1.4.3-2.5 1.6-2.5 3.1C3 19 4.6 21 6.9 21c1.5 0 2.8-1.1 3.1-2.5 1.2.3 2.5 0 3.5-1 1.2-1.2 1.6-3.1.9-4.7Z"/><circle cx="9" cy="15" r="1.2"/></svg><span>Guitarra</span><span class="fav-count"></span></button>
       <button type="button" role="tab" data-fav-tab="piano" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.2"/><path d="M8 12v7M12 12v7M16 12v7"/><path class="fill" d="M6.8 5h2.4v7H6.8zM10.8 5h2.4v7h-2.4zM14.8 5h2.4v7h-2.4z"/></svg><span>Piano</span><span class="fav-count"></span></button>
     </div>
     <div class="chord-catalog-grid fav-grid" id="favGrid"></div>
   </section>
+</div>
 </main>
 <div class="toast" id="toast" role="status"></div>
-<script src="shell.js?v=6"></script>
-<script src="convertidor.js?v=2" defer></script>
-<script src="piano-sound.js?v=7" defer></script>
-<script src="chords-library.js?v=25" defer></script>
-<script src="gift-ui.js?v=7" defer></script>
-<script src="share.js?v=2" defer></script>
-<script src="favoritos.js?v=20" type="module"></script>
-<script src="tutorial.js?v=33" defer></script>
-<script src="leave-guard.js?v=4" defer></script>
+<script src="anillo.js?v=300" defer></script>
+<script src="piano-sound.js?v=300" defer></script>
+<script src="guitarra.js?v=300" defer></script>
+<script src="chords-library.js?v=300" defer></script>
+<script src="gift-ui.js?v=300" defer></script>
+<script src="share.js?v=300" defer></script>
+<script src="favoritos.js?v=300" type="module"></script>
+<script src="tutorial.js?v=300" defer></script>
+<script src="leave-guard.js?v=300" defer></script>
 </body>
 </html>

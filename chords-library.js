@@ -10,6 +10,8 @@ const LATIN={C:'DO',D:'RE',E:'MI',F:'FA',G:'SOL',A:'LA',B:'SI'};
 const ROOT_QUERY={c:'C',do:'C','c#':'C#/Db',db:'C#/Db','do#':'C#/Db',reb:'C#/Db',d:'D',re:'D','d#':'D#/Eb',eb:'D#/Eb','re#':'D#/Eb',mib:'D#/Eb',e:'E',mi:'E',f:'F',fa:'F','f#':'F#/Gb',gb:'F#/Gb','fa#':'F#/Gb',solb:'F#/Gb',g:'G',sol:'G','g#':'G#/Ab',ab:'G#/Ab','sol#':'G#/Ab',lab:'G#/Ab',a:'A',la:'A','a#':'A#/Bb',bb:'A#/Bb','la#':'A#/Bb',sib:'A#/Bb',b:'B',si:'B'};
 const FAMILY_LABEL={mayor:'Mayor',m:'Menor',dim:'Disminuido',aug:'Aumentado',inversiones:'Inversiones',slash:'Slash / pedal'};
 const BATCH=72;
+const hueOf=pc=>window.CirculosColor.of(pc);
+const entryHue=entry=>hueOf(ROOT_PC[primaryRoot(entry.s)]??0);
 const state={inst:(()=>{try{return localStorage.getItem('circulos-library-inst')==='piano'?'piano':'guitar';}catch(e){return'guitar';}})(),data:null,loading:false,notation:(()=>{try{return localStorage.getItem('circulos-notation')==='latin'?'latin':'english';}catch(e){return'english';}})(),root:'all',family:'all',query:'',visible:BATCH,filtered:[]};
 const $=id=>document.getElementById(id);
 
@@ -63,6 +65,7 @@ function score(entry){
   return 2;
 }
 function applyFilters(reset=true){
+  const clear=$('chordResetFilters');if(clear)clear.hidden=state.root==='all'&&state.family==='all'&&!state.query.trim();
   if(!state.data)return;
   let list=state.data.entries.filter(entry=>{
     if(state.root!=='all'&&entry.r!==state.root)return false;
@@ -80,7 +83,7 @@ function preferredPosition(entry){
 function cardHtml(entry,inst=state.inst,{label=''}={}){
   const pos=preferredPosition(entry),pv=inst==='piano'?pianoVariants(entry)[0]:null;
   const visual=inst==='piano'?(pv?pianoSvg(pv,{mini:true}):'<span class="diagram-empty">Sin diagrama</span>'):(pos?diagramSvg(entry,pos,0,{mini:true}):'<span class="diagram-empty">Sin diagrama</span>');
-  return `<button class="chord-catalog-card" type="button" data-chord-id="${entry.id}" data-inst="${inst}" aria-label="Abrir ${escapeHtml(displaySymbol(entry.s))}">
+  return `<button class="chord-catalog-card" type="button" data-chord-id="${entry.id}" data-inst="${inst}" style="--note:${entryHue(entry)}" aria-label="Abrir ${escapeHtml(displaySymbol(entry.s))}">
     <span class="chord-catalog-top"><strong>${escapeHtml(displaySymbol(entry.s))}</strong>${label?`<small>${escapeHtml(label)}</small>`:''}</span>
     ${visual}
   </button>`;
@@ -89,19 +92,19 @@ function cardHtml(entry,inst=state.inst,{label=''}={}){
 function variantCardHtml(entry,k){
   const v=variantOf(entry,k);if(!v)return cardHtml(entry);
   const visual=v.inst==='piano'?pianoSvg(v.data,{mini:true}):diagramSvg(entry,v.data,v.index,{mini:true});
-  return `<button class="chord-catalog-card fav-var" type="button" data-chord-id="${entry.id}" data-var="${k}" data-inst="${v.inst}" aria-label="Abrir ${escapeHtml(displaySymbol(entry.s))}, ${escapeHtml(v.label)}">
+  return `<button class="chord-catalog-card fav-var" type="button" data-chord-id="${entry.id}" data-var="${k}" data-inst="${v.inst}" style="--note:${entryHue(entry)}" aria-label="Abrir ${escapeHtml(displaySymbol(entry.s))}, ${escapeHtml(v.label)}">
     <span class="chord-catalog-top"><strong>${escapeHtml(displaySymbol(entry.s))}</strong><small>${escapeHtml(v.short)}</small></span>
     ${visual}
   </button>`;
 }
 function renderResults(){
   const grid=$('chordCatalogGrid'),more=$('chordLoadMore'),empty=$('chordEmpty');if(!grid)return;
-  const shown=state.filtered.slice(0,state.visible);grid.innerHTML=shown.map(e=>cardHtml(e)).join('');
+  const shown=state.filtered.slice(0,state.visible);grid.innerHTML=shown.map(e=>cardHtml(e)).join('');[...grid.children].forEach((c,i)=>c.style.setProperty('--i',i%BATCH));
   empty.hidden=state.filtered.length!==0;more.hidden=state.visible>=state.filtered.length;more.textContent='Mostrar más';
 }
 function renderRoots(){
   const host=$('chordRootFilters');if(!host)return;
-  const roots=['all',...state.data.roots];host.innerHTML=roots.map(root=>`<button class="chord-filter-chip ${state.root===root?'active':''}" type="button" data-root="${root}">${root==='all'?'Todas':escapeHtml(displayRootGroup(root))}</button>`).join('');
+  const roots=['all',...state.data.roots];host.innerHTML=roots.map(root=>`<button class="chord-filter-chip ${state.root===root?'active':''}" type="button" data-root="${root}"${root==='all'?'':` style="--note:${hueOf(ROOT_PC[root.split('/')[0]]??0)}"`}>${root==='all'?'Todas':escapeHtml(displayRootGroup(root))}</button>`).join('');
 }
 function displayRootGroup(root){if(state.notation==='english')return root.replace(/#/g,'♯').replace(/b/g,'♭');return root.split('/').map(noteDisplay).join('/');}
 function renderFamilies(){
@@ -125,7 +128,7 @@ function ensureData(){
     return data;
   }).catch(error=>{
     state.promise=null;
-    const grid=$('chordCatalogGrid');if(grid)grid.innerHTML='<div class="library-error"><strong>No se pudo abrir la biblioteca.</strong><span>Recarga la página para intentarlo de nuevo.</span></div>';
+    const grid=$('chordCatalogGrid');if(grid)grid.innerHTML='<div class="library-error"><strong>No se pudo abrir la biblioteca</strong><span>Recarga la página para intentarlo de nuevo.</span></div>';
     console.error('Círculos Music: biblioteca de acordes',error);throw error;
   }).finally(()=>setLoading(false));
   return state.promise;
@@ -204,7 +207,7 @@ function actionsHtml(key,{small=false,what='este acorde'}={}){
 }
 function positionLabel(p,i){const b=barreFret(p);return `Posición ${i+1}${b?` · Traste ${b}`:''}`;}
 function positionCardsHtml(entry){
-  return entry.p.map((p,i)=>`<article class="chord-position-card" data-var="g${i}"><div class="position-card-head"><strong>${positionLabel(p,i)}</strong>${actionsHtml(`${entry.id}:g${i}`,{small:true,what:'esta posición'})}</div>${diagramSvg(entry,p,i)}<code aria-label="Tablatura de la 1.ª a la 6.ª cuerda">${escapeHtml(p.x.replace(/x/g,'×'))}</code></article>`).join('');
+  return entry.p.map((p,i)=>`<article class="chord-position-card" data-var="g${i}" data-entry="${entry.id}" style="--note:${entryHue(entry)}"><div class="position-card-head"><strong>${positionLabel(p,i)}</strong>${actionsHtml(`${entry.id}:g${i}`,{small:true,what:'esta posición'})}</div>${diagramSvg(entry,p,i)}<div class="guitar-foot"><code aria-label="Tablatura de la 1.ª a la 6.ª cuerda">${escapeHtml(p.x.replace(/x/g,'×'))}</code><button class="guitar-play" type="button" data-strum aria-label="Escuchar la posición ${i+1}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5Z"/></svg>Tocar</button></div></article>`).join('');
 }
 
 /* ───────── Piano ───────── */
@@ -293,7 +296,7 @@ function openDetail(id,opts={}){
   if(!state.data)return;const entry=state.data.entries.find(e=>e.id===id);if(!entry)return;
   let modal=$('chordDetail');if(!modal){modal=document.createElement('div');modal.id='chordDetail';modal.className='chord-detail';modal.innerHTML='<div class="chord-detail-backdrop" data-detail-close></div><section class="chord-detail-sheet" role="dialog" aria-modal="true" aria-labelledby="chordDetailTitle"><button class="chord-detail-close" type="button" data-detail-close aria-label="Cerrar">×</button><div id="chordDetailContent"></div></section>';document.body.appendChild(modal);}
   const inst=opts.inst||(opts.focus?(opts.focus[0]==='p'?'piano':'guitar'):null)||(rerender&&modal.dataset.entryId===id&&modal.dataset.inst)||state.inst;
-  modal.dataset.entryId=id;modal.dataset.inst=inst;const content=$('chordDetailContent');
+  modal.dataset.entryId=id;modal.dataset.inst=inst;modal.style.setProperty('--note',entryHue(entry));const content=$('chordDetailContent');
   content.innerHTML=`<header class="chord-detail-head"><div class="detail-title-row"><h2 id="chordDetailTitle">${escapeHtml(displaySymbol(entry.s))}</h2>${actionsHtml(inst==='piano'?`${entry.id}:p`:entry.id)}</div><div class="chord-detail-meta">${detailMeta(entry)}</div></header><div class="chord-position-grid${inst==='piano'?' is-piano':''}">${inst==='piano'?pianoCardsHtml(entry):positionCardsHtml(entry)}</div>`;
   modal.classList.add('open');document.dispatchEvent(new CustomEvent('circulos:detail',{detail:{entry,container:content.querySelector('.chord-actions')}}));document.body.classList.add('chord-detail-open');if(!rerender)modal.querySelector('.chord-detail-close')?.focus({preventScroll:true});
   if(opts.focus){
@@ -318,12 +321,26 @@ document.addEventListener('click',e=>{
   const svg=b.closest('.piano-card')?.querySelector('.lib-piano');
   svg?.querySelectorAll('.is-on,.is-root').forEach((k,i)=>{setTimeout(()=>{k.classList.add('is-press');setTimeout(()=>k.classList.remove('is-press'),260);},i*35);});
 });
+
+/* ───────── Guitarra: cada posición suena al tocarla (rasgueo de la 6.ª a la 1.ª cuerda) ───────── */
+const OPEN=[64,59,55,50,45,40];
+function strum(entry,i){
+  const p=entry?.p?.[i];if(!p||!window.CirculosPiano)return;
+  const midis=shapeTokens(p.x).map((v,k)=>v.toLowerCase()==='x'?null:OPEN[k]+Number(v)).filter(Number.isFinite).reverse();
+  window.CirculosGuitarra?.play(midis,{roll:.045,velocity:.85});
+}
+document.addEventListener('click',e=>{
+  const card=e.target.closest?.('.chord-position-card[data-var^="g"]');if(!card||e.target.closest('.act-btn'))return;
+  const entry=state.data?.entries.find(x=>x.id===card.dataset.entry);if(!entry)return;
+  strum(entry,Number(card.dataset.var.slice(1)));
+  card.classList.remove('is-strum');void card.offsetWidth;card.classList.add('is-strum');
+});
 function closeDetail(){const modal=$('chordDetail');if(!modal?.classList.contains('open'))return;modal.classList.remove('open');document.body.classList.remove('chord-detail-open');}
 function resetFilters(){state.root=state.family='all';state.query='';$('chordSearch').value='';$('chordFamilyFilter').value='all';renderRoots();applyFilters();}
 function bind(){
   $('chordSearch')?.addEventListener('input',event=>{state.query=event.target.value;applyFilters();});
   $('chordFamilyFilter')?.addEventListener('change',event=>{state.family=event.target.value;applyFilters();});
-  $('chordRootFilters')?.addEventListener('click',event=>{const btn=event.target.closest('[data-root]');if(!btn)return;state.root=btn.dataset.root;renderRoots();applyFilters();});
+  $('chordRootFilters')?.addEventListener('click',event=>{const btn=event.target.closest('[data-root]');if(!btn)return;state.root=btn.dataset.root;const box=$('chordRootFilters'),x=box.scrollLeft;renderRoots();box.scrollLeft=x;if(state.root!=='all')window.CirculosColor.set(hueOf(ROOT_PC[state.root.split('/')[0]]??0));applyFilters();});
   $('chordCatalogGrid')?.addEventListener('click',event=>{const card=event.target.closest('[data-chord-id]');if(card)openDetail(card.dataset.chordId);});
   $('chordLoadMore')?.addEventListener('click',()=>{state.visible+=BATCH;renderResults();});
   $('chordResetFilters')?.addEventListener('click',resetFilters);
@@ -346,7 +363,7 @@ function openFromLink(){
 }
 document.addEventListener('circulos:notation',e=>{state.notation=e.detail==='latin'?'latin':'english';syncNotation();});
 function init(){bind();syncNotation();if($('chordsView'))ensureData().then(openFromLink).catch(()=>{});}
-window.CirculosChords={load:ensureData,findTriad,positionCardsHtml,cardHtml,variantCardHtml,variantOf,actionsHtml,openDetail,pianoVariants,
+window.CirculosChords={load:ensureData,strum,hue:hueOf,findTriad,positionCardsHtml,cardHtml,variantCardHtml,variantOf,actionsHtml,openDetail,pianoVariants,
   byId:id=>state.data?.entries.find(e=>e.id===id)||null,
   symbol:entry=>displaySymbol(entry.s),
   shareFor(entry,k){

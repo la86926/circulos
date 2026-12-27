@@ -165,6 +165,6 @@ new MutationObserver(muts=>{
   if(muts.every(m=>[...m.addedNodes,...m.removedNodes].every(ours)))return;
   requestAnimationFrame(update);
 }).observe(host,{childList:true});
-document.addEventListener('click',e=>{if(e.target.closest?.('[data-instrument="piano"]'))setTimeout(()=>{syncMini();if(last)recenter(last);},60);});
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-view="piano"]'))setTimeout(()=>{syncMini();if(last)recenter(last);},60);});
 update();
 })();

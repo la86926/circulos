@@ -38,7 +38,7 @@ function ask({onOk,locked=false}){
       <section class="app-sheet-card" role="dialog" aria-modal="true" aria-labelledby="convTitle">
         <button class="app-sheet-close" type="button" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
         <h2 id="convTitle">Convertidor de partituras</h2>
-        <p class="conv-text">Escribe la contraseña para entrar.</p>
+        <p class="conv-text">Escribe la contraseña para entrar</p>
         <form class="fav-form nick-form" autocomplete="off">
           <input id="convPass" type="password" inputmode="numeric" maxlength="20" autocomplete="off" aria-label="Contraseña" placeholder="••••">
           <p class="fav-error" role="alert"></p>
@@ -66,7 +66,7 @@ function ask({onOk,locked=false}){
 }
 
 /* Opción del menú (en todas las páginas) */
-const item=window.CirculosShell?.addMenuItem({id:'convMenuItem',icon:ICON,title:'Convertidor de partituras',subtitle:'Pasa una partitura en PDF a tablatura.',
+const item=window.CirculosShell?.addMenuItem({id:'convMenuItem',icon:ICON,title:'Convertidor',subtitle:'Pasa una partitura en PDF a tablatura.',
   onClick:()=>{if(ok()){if(!onPage)location.href='tablatura.html';return;}ask({onOk:()=>{if(!onPage)location.href='tablatura.html';}});}});
 if(item&&onPage){item.classList.add('active');item.setAttribute('aria-current','page');}
 

@@ -38,49 +38,35 @@
         margin:0!important;
         padding:0!important;
         border:0!important;
-        background:#dfe8f5!important;
+        background:var(--tint,#e3eefb)!important;
         overflow:hidden!important;
         cursor:pointer;
       }
-      /* Fondo tipo Apple: manchas de color muy desenfocadas que se mueven lento */
       #${PORTAL_ID} .gift-portal-backdrop::before{
-        content:"";position:absolute;inset:-18%;
-        background:
-          radial-gradient(38% 42% at 18% 22%,rgba(157,207,255,.95),transparent 70%),
-          radial-gradient(34% 40% at 82% 18%,rgba(196,176,255,.85),transparent 70%),
-          radial-gradient(40% 44% at 78% 82%,rgba(255,188,174,.72),transparent 70%),
-          radial-gradient(46% 50% at 22% 84%,rgba(79,134,214,.78),transparent 70%),
-          radial-gradient(30% 34% at 52% 52%,rgba(255,255,255,.65),transparent 72%);
-        filter:blur(46px) saturate(1.15);
-        animation:giftDrift 22s ease-in-out infinite alternate;
+        content:"";position:absolute;left:50%;top:50%;width:240vmax;height:240vmax;margin:-120vmax 0 0 -120vmax;border-radius:50%;
+background:repeating-radial-gradient(circle,transparent 0 7vmax,color-mix(in srgb,var(--sec,#b5d6f8) var(--ring,34%),transparent) 7vmax 14vmax);
+        animation:giftBreath 9s ease-in-out infinite alternate;
       }
-      #${PORTAL_ID} .gift-portal-backdrop::after{
-        content:"";position:absolute;inset:0;background:var(--gift-photo,none) center/cover no-repeat;filter:blur(38px) saturate(1.1);transform:scale(1.2);opacity:.9;
-      }
-      @keyframes giftDrift{from{transform:translate3d(-3%,-2%,0) rotate(0deg) scale(1)}to{transform:translate3d(3%,2%,0) rotate(8deg) scale(1.08)}}
+      @keyframes giftBreath{to{transform:scale(1.06)}}
       @media(prefers-reduced-motion:reduce){#${PORTAL_ID} .gift-portal-backdrop::before{animation:none}}
-      html[data-theme="dark"] #${PORTAL_ID} .gift-portal-backdrop{background:#0f1622!important}
-      html[data-theme="dark"] #${PORTAL_ID} .gift-portal-backdrop::before{opacity:.55}
       #${PORTAL_ID} .gift-portal-card{
         position:relative!important;
         z-index:1!important;
         box-sizing:border-box!important;
         width:min(100%,520px)!important;
         max-height:calc(100dvh - 44px)!important;
-        overflow:auto!important;
-        padding:48px 34px 38px!important;
-        margin:0!important;
-        border:1px solid rgba(255,255,255,.7)!important;
-        border-radius:34px!important;
-        background:rgba(255,255,255,.58)!important;
-        -webkit-backdrop-filter:blur(28px) saturate(1.6);
-        backdrop-filter:blur(28px) saturate(1.6);
-        color:#1d2b45!important;
-        text-align:center!important;
-        box-shadow:0 30px 90px rgba(30,50,90,.22)!important;
+        overflow:visible!important;
+        padding:40px 34px 38px!important;
+        margin:90px 0 0!important;
+        border:0!important;
+        border-radius:36px!important;
+        background:var(--paper)!important;
+        color:var(--text)!important;
+        text-align:left!important;
+        box-shadow:var(--shadow-3)!important;
         transform:translateY(18px) scale(.97);
-        transition:transform .25s ease;
-        font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif!important;
+        transition:transform .8s cubic-bezier(.16,1,.3,1);
+        font-family:var(--font-ui)!important;
       }
       #${PORTAL_ID}.open .gift-portal-card{transform:translateY(0) scale(1)}
       #${PORTAL_ID} .gift-portal-close{
@@ -93,71 +79,63 @@
         place-items:center!important;
         margin:0!important;
         padding:0!important;
-        border:1px solid rgba(29,43,69,.12)!important;
+        border:0!important;
         border-radius:50%!important;
-        background:rgba(255,255,255,.72)!important;
+        background:var(--soft)!important;
         cursor:pointer!important;
       }
       #${PORTAL_ID} .gift-portal-close svg{
         width:18px!important;height:18px!important;
-        fill:none!important;stroke:#1d2b45!important;stroke-width:1.8!important;
+        fill:none!important;stroke:var(--text)!important;stroke-width:2!important;
         stroke-linecap:round!important;
       }
       #${PORTAL_ID} .gift-portal-icon{
         display:block!important;
-        width:76px!important;
-        height:76px!important;
-        margin:0 auto!important;
+        width:170px!important;
+        height:auto!important;
+        margin:-130px 0 0 -14px!important;
         object-fit:contain!important;
+        filter:drop-shadow(0 24px 40px rgba(32,41,74,.2));
+        animation:giftFloat 6s ease-in-out infinite;
       }
       #${PORTAL_ID} .gift-portal-kicker{
         margin:18px 0 10px!important;
-        color:#5b7398!important;
-        font-size:11px!important;
-        font-weight:800!important;
+        color:var(--text)!important;
+        font-size:13px!important;
+        font-weight:600!important;
         line-height:1.3!important;
-        letter-spacing:.17em!important;
-        text-transform:uppercase!important;
+        letter-spacing:.01em!important;
+        text-transform:none!important;
       }
       #${PORTAL_ID} .gift-portal-title{
         margin:0!important;
-        color:#1d2b45!important;
-        font-family:Georgia,"Times New Roman",serif!important;
-        font-size:clamp(32px,7vw,48px)!important;
-        font-weight:500!important;
-        line-height:1.02!important;
+        color:var(--text)!important;
+        font-family:var(--font-display)!important;
+        font-size:clamp(34px,9vw,46px)!important;
+        font-weight:600!important;
+        line-height:1!important;
         letter-spacing:-.045em!important;
       }
       #${PORTAL_ID} .gift-portal-message{
         max-width:390px!important;
-        margin:18px auto 0!important;
-        color:#53627a!important;
-        font-size:15px!important;
+        margin:18px 0 0!important;
+        color:var(--text)!important;
+        font-size:16px!important;
         line-height:1.65!important;
       }
       #${PORTAL_ID} .gift-portal-signature{
         margin:24px 0 0!important;
-        color:#3a6fc0!important;
-        font-family:Georgia,"Times New Roman",serif!important;
-        font-size:21px!important;
-        font-style:italic!important;
+        color:var(--text)!important;
+        font-family:var(--font-display)!important;
+        font-size:18px!important;
+        font-weight:650!important;
         line-height:1.3!important;
       }
-      html[data-theme="dark"] #${PORTAL_ID} .gift-portal-card{background:rgba(24,28,36,.6)!important;border-color:rgba(255,255,255,.12)!important;color:#eef2f8!important}
-      html[data-theme="dark"] #${PORTAL_ID} .gift-portal-title{color:#f3f6fb!important}
-      html[data-theme="dark"] #${PORTAL_ID} .gift-portal-message{color:#b9c3d3!important}
-      html[data-theme="dark"] #${PORTAL_ID} .gift-portal-kicker{color:#9fb4d6!important}
-      html[data-theme="dark"] #${PORTAL_ID} .gift-portal-signature{color:#9dc4f5!important}
-      html[data-theme="dark"] #${PORTAL_ID} .gift-portal-close{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.16)!important}
-      html[data-theme="dark"] #${PORTAL_ID} .gift-portal-close svg{stroke:#eef2f8!important}
+      @keyframes giftFloat{50%{transform:translateY(-10px) rotate(2deg)}}
+      @media (prefers-reduced-motion:reduce){#${PORTAL_ID} .gift-portal-icon{animation:none!important}}
       @media(max-width:500px){
         #${PORTAL_ID}{padding:16px!important}
-        #${PORTAL_ID} .gift-portal-card{
-          max-height:calc(100dvh - 32px)!important;
-          padding:44px 24px 32px!important;
-          border-radius:28px!important;
-        }
-        #${PORTAL_ID} .gift-portal-icon{width:68px!important;height:68px!important}
+        #${PORTAL_ID} .gift-portal-card{padding:36px 22px 28px!important}
       }
     `;
     document.head.appendChild(style);
@@ -177,11 +155,11 @@
         <button class="gift-portal-close" type="button" aria-label="Cerrar">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
-        <img class="gift-portal-icon" src="gift.svg" alt="">
-        <p class="gift-portal-kicker">UN REGALO MUSICAL PARA TI</p>
-        <h2 class="gift-portal-title" id="giftPortalTitle">Hecho para compartir la música.</h2>
+        <img class="gift-portal-icon" src="regalo-640.webp" alt="" width="170" height="198">
+        <p class="gift-portal-kicker">Un regalo musical para ti</p>
+        <h2 class="gift-portal-title" id="giftPortalTitle">Hecho para compartir la música</h2>
         <p class="gift-portal-message">Todo lo que encuentras aquí fue preparado con dedicación para que explorar los acordes sea sencillo, claro y especial.</p>
-        <p class="gift-portal-signature">Con cariño, para quien ama la música.</p>
+        <p class="gift-portal-signature">Con cariño, para quien ama la música</p>
       </section>
     `;
     document.body.appendChild(portal);
@@ -242,37 +220,35 @@
             -webkit-appearance:none;
             appearance:none;
             width:100%;
-            min-height:76px;
+            min-height:64px;
             display:grid;
-            grid-template-columns:46px minmax(0,1fr) 20px;
+            grid-template-columns:44px minmax(0,1fr);
             align-items:center;
             gap:12px;
-            padding:14px;
-            border:1px solid color-mix(in srgb,#8bb7e6 45%,var(--line,#d7d8d2));
+            padding:8px 12px 8px 10px;
+            border:0;
             border-radius:18px;
-            background:linear-gradient(135deg,color-mix(in srgb,#9dcfff 22%,var(--surface,#fff)),color-mix(in srgb,#c4b0ff 10%,var(--surface,#fff)));
+            background:var(--soft);
             color:var(--text,#171817);
             font:inherit;
             text-align:left;
             cursor:pointer;
             box-shadow:none;
-            transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+            transition:transform .5s cubic-bezier(.34,1.56,.64,1),border-color .25s,box-shadow .4s;
           }
-          button:hover{
-            transform:translateY(-2px);
-            border-color:#8bb7e6;
-            box-shadow:0 12px 28px rgba(40,80,140,.12);
-          }
+          button:hover{background:var(--soft-2)}
           button:active{transform:scale(.98)}
+          button:hover img{transform:rotate(-8deg) scale(1.08)}
           button:focus-visible{
             outline:3px solid color-mix(in srgb,#8bb7e6 40%,transparent);
             outline-offset:3px;
           }
           img{
             display:block;
-            width:46px;
-            height:46px;
+            width:44px;
+            height:44px;
             object-fit:contain;
+            transition:transform .6s cubic-bezier(.34,1.56,.64,1);
             background:transparent;
           }
           .copy{min-width:0}
@@ -280,16 +256,17 @@
           strong{
             margin:0;
             color:var(--text,#171817);
-            font-size:14px;
-            font-weight:700;
+            font-family:var(--font-display,Georgia,serif);
+            font-size:16px;
+            font-weight:600;
             line-height:1.2;
             letter-spacing:-.02em;
           }
           small{
             margin:4px 0 0;
             color:var(--muted,#6b6e6a);
-            font-size:11px;
-            font-weight:400;
+            font-size:15px;
+            font-weight:450;
             line-height:1.35;
             letter-spacing:0;
           }
@@ -305,12 +282,10 @@
           }
         </style>
         <button type="button" aria-haspopup="dialog" aria-label="Abrir regalo">
-          <img src="gift.svg" alt="">
+          <img src="regalo-320.webp" alt="">
           <span class="copy">
             <strong>Un regalo para ti</strong>
-            <small>Un mensaje especial para ti.</small>
           </span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
         </button>
       `;
 

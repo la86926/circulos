@@ -18,7 +18,7 @@ if (!PAGE) return;
 /* ───────── Ajustes ───────── */
 const SHOW_EVERY_VISIT = false;               // true = aparece en cada visita (por defecto solo la primera vez)
 let kind = PAGE;                                 // guía en curso: la de la página o la de "Favoritos"
-const storageKey = k => `circulos-tutorial-${k}`;
+const storageKey = k => `circulos-v3-tutorial-${k}`;
 const favOpen = () => !!document.querySelector('#favSheet.open');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -65,7 +65,7 @@ const scrolls = sel => { const el = $(sel); return !!el && el.scrollWidth > el.c
 const detailOpen  = () => { if (!$('#chordDetail.open')) $('.chord-catalog-card')?.click(); };
 const detailClose = () => setTimeout(() => { if (!(active && cur && cur.detail)) $('#chordDetail.open [data-detail-close]')?.click(); }, 0);
 const pianoOn = () => { const p = $('#instrumento [data-instrument="piano"]'); if (p && !p.classList.contains('active')) p.click(); };
-const guitarOn = () => { const g = $('#instrumento [data-instrument="guitar"]'); if (g && !g.classList.contains('active')) g.click(); };
+const guitarOn = () => { const g = $('[data-instrument="guitar"]'); if (g && !g.classList.contains('active')) g.click(); };
 const guitarLib = () => { const g = $('[data-library-inst="guitar"]'); if (g && !g.classList.contains('active')) g.click(); };
 const menuOpen  = () => { if (!$('#sideMenu.open')) $('#menuBtn')?.click(); };
 const menuClose = () => { if ($('#sideMenu.open')) $('#menuCloseBtn')?.click(); };
@@ -83,7 +83,7 @@ function convSteps() {
       ring: '#tabDrop', radius: 22, hop: '#tabDrop', hopY: '-4px', at: '#tabDrop', gesture: 'tap' },
     { modal: true, title: '¡Listo para empezar!',
       text: 'Cuando elijas tu PDF, aparecerá en «Mis partituras» junto a los que subas después; tócalo para ver sus canciones. Para repetir esta guía, toca el botón “?” o búscala en el menú.',
-      next: 'Terminar', keepFab: true, at: '.tuto-fab', hop: '.tuto-fab', hopY: '-6px', gesture: 'tap' }];
+      next: 'Terminar', at: '#tutoNext', gesture: 'tap' }];
   if (st === 'lib') return [intro,
     { title: 'Mis partituras', text: 'Aquí quedan guardados todos los PDF que subes, para no tener que buscarlos otra vez.',
       ring: '#tabLibList', radius: 20, pad: 4, at: '#tabLibList .lib-icon', gesture: 'tap' },
@@ -158,93 +158,53 @@ const SONG_STEPS = [
     onExit: () => window.CirculosTablatura?.fabDemo(false) },
   { modal: true, title: '¡Listo para tocar!',
     text: 'Pausa cuando quieras: al dar Play otra vez, sigue desde la nota donde te quedaste. Para repetir esta guía, toca el botón “?” o búscala en el menú.',
-    next: 'Terminar', keepFab: true, at: '.tuto-fab', hop: '.tuto-fab', hopY: '-6px', gesture: 'tap',
+    next: 'Terminar', at: '#tutoNext', gesture: 'tap',
     onEnter: () => { const fab = $('#tabFab button'); if ($('#tabFab.is-on') && fab) fab.click(); } }
 ];
 
+const toTop = () => scrollTo({ top: 0, behavior: reduced.matches ? 'auto' : 'smooth' });
+const into = (id, block = 'start') => document.getElementById(id)?.scrollIntoView({ block, behavior: reduced.matches ? 'auto' : 'smooth' });
+const view = v => window.Circulos?.view(v), keys = o => window.Circulos?.keys(o);
 const STEPS = {
   circulos: [
-    { modal: true, title: 'Bienvenido a Círculos Music',
-      text: 'Elige una tonalidad, mira sus 7 acordes y cómo se tocan en guitarra y piano.',
+    { modal: true, title: 'Bienvenido a Círculos',
+      text: 'Elige una tonalidad, toca sus siete acordes y mira cómo se hacen en guitarra y piano. Te enseño en un momento.',
       next: 'Empezar', skip: 'Ahora no', at: '#tutoNext', gesture: 'tap' },
 
-    { title: '¿Cómo quieres ver las notas?',
-      text: 'Inglés usa letras (C, D, E) y Latina usa nombres (DO, RE, MI). Toca la que prefieras.',
-      ring: '#circlesView .toolbar .control-card:first-child .segmented', radius: 22,
-      hop: '#circlesView [data-nomenclature]', at: '#circlesView [data-nomenclature]:not(.active)',
-      tap: { sel: '[data-nomenclature]' }, ok: '¡Listo, cambiado!' },
+    { title: 'Toca los acordes', text: 'Cada parte de la rueda es un acorde. También puedes deslizar el dedo para tocarlos seguidos.',
+      ring: '#rueda', radius: 9999, pad: 2, at: '.bar[data-degree="1"]', hop: '.bar .bar-name', hopY: '-4px', card: 'bottom', still: true,
+      onEnter: () => { view(null); keys(false); }, tap: { sel: '#rueda' }, ok: '¡Así suena!' },
 
-    { title: 'Elige la tonalidad', ring: '#toneSelector', radius: 20, pad: 3, hop: '#toneSelector .tone-btn',
-      tap: { sel: '.tone-btn' }, ok: '¡Esa es tu tónica!',
-      variant() {
-        const swipe = scrolls('#toneSelector');
-        return { gesture: swipe ? 'swipe' : 'tap', at: swipe ? '#toneSelector' : tonePick,
-          text: swipe ? 'Desliza para recorrerlas y toca la nota que quieras: será la tónica de la escala.'
-                      : 'Toca la nota que quieras: será la tónica de la escala.' };
-      } },
+    { title: 'Cambia la tonalidad', text: 'Las flechas pasan a la siguiente. Toca el nombre para verlas todas.',
+      ring: '#keyBtn', radius: 99, pad: 2, at: '#keyNote', still: true, onEnter: () => keys(false), tap: { sel: '#keyBtn' }, ok: '¡Ahí están!' },
 
-    { title: 'Mayor o menor',
-      text: 'Cambia entre escala mayor y menor natural. Los 7 acordes se recalculan al instante.',
-      ring: '.minimal-scale-control', radius: 14, hop: '.minimal-scale-control', hopY: '-5px',
-      at: '#minimalScaleSelect', tap: { sel: '#minimalScaleSelect', ev: 'change' }, ok: '¡Escala cambiada!' },
+    { title: 'Las 24 tonalidades', text: 'Afuera están las mayores y adentro las menores. Toca una para ver sus acordes.',
+      ring: '#rueda', radius: 9999, pad: 2, at: '.key-btn[data-slot="1"]', card: 'bottom', still: true,
+      onEnter: () => keys(true), onExit: () => keys(false), tap: { sel: '#rueda' }, ok: '¡Nueva tonalidad!' },
 
-    { title: 'Los 7 acordes de la tonalidad',
-      text: 'En el centro está la tónica y alrededor los otros seis. Celeste = mayor, lila = menor, melón punteado = disminuido. Toca uno.',
-      ring: '#circuloArmonico .harmony-wheel-stage', radius: 28, pad: 4,
-      hop: '#circuloArmonico .harmony-wheel-node', hopY: '-16px',
-      at: '#circuloArmonico .harmony-wheel-node[data-wheel-index="4"]',
-      tap: { sel: '.harmony-wheel-node' }, ok: '¡Ese es tu acorde!' },
+    { title: 'Mira cómo se toca', text: 'Abre la guitarra, el piano o las progresiones. La rueda sigue a la vista.',
+      ring: '#dock', radius: 99, pad: 6, at: '#dock [data-view="guitar"]', still: true, onEnter: () => { keys(false); view(null); },
+      tap: { sel: '[data-view="guitar"]' }, ok: '¡Aquí está!' },
 
-    { title: 'Guárdalo o compártelo',
-      text: 'Con el corazón guardas el acorde en «Favoritos», tu cancionero. Cada posición de abajo tiene su propio corazón para guardar solo esa. Con la flecha envías el enlace.',
-      ring: '#chordActions .act-btn', ringAll: true, radius: 26, pad: 5, hop: '#chordActions .act-btn', hopY: '-5px',
-      at: '#chordActions .act-fav', tap: { sel: '#chordActions .act-fav' }, ok: '¡Guardado en Favoritos!' },
+    { title: 'Toca las cuerdas', text: 'A la izquierda, ○ es cuerda al aire y × no se toca. El punto azul marca la tónica.',
+      ring: '#neck', radius: 20, pad: 4, at: '#neck .n-hit[data-s="3"]', card: 'top', still: true, onEnter: () => view('guitar'), tap: { sel: '#neck' }, ok: '¡Suena!' },
 
-    { title: 'Guitarra o piano', text: 'Mira el mismo acorde en el instrumento que tocas.',
-      ring: '#instrumento .instrument-tabs .segmented', radius: 22,
-      hop: '#instrumento .instrument-tabs .seg-btn', at: '#instrumento .instrument-tabs .seg-btn:not(.active)',
-      tap: { sel: '#instrumento .instrument-tabs .seg-btn' }, ok: '¡Instrumento cambiado!' },
+    { title: 'Otras posiciones', text: 'Cada número es otra forma de hacer el mismo acorde.',
+      ring: '#posPick', radius: 16, pad: 5, at: '#posPick button:nth-child(2)', card: 'top', still: true, onEnter: () => view('guitar'), tap: { sel: '#posPick button' }, ok: '¡Otra forma de tocarlo!' },
 
-    { variant() {
-        if (pick('#circleChordPositions .chord-position-card')) return {
-          title: 'Posiciones en guitarra',
-          text: 'Cada tarjeta es una forma de tocarlo y arriba dice en qué traste va. Desliza hacia abajo para ver todas. La R marca la tónica.',
-          ring: '#circleChordPositions .chord-position-card', radius: 24, hop: '#circleChordPositions .chord-position-card',
-          gesture: 'swipey', at: '#circleChordPositions .chord-position-card' };
-        return {
-          title: 'Posiciones en piano',
-          text: 'La tecla azul intenso es la tónica y las azul claro, las otras notas. Toca las teclas o desliza el dedo encima para escucharlas, y prueba una inversión: una nota salta de octava.',
-          ring: '#pianoPanel', radius: 22, hop: '#pianoPanel [data-inversion]', gesture: 'tap',
-          at: '#pianoPanel [data-inversion]:not(.active)', tap: { sel: '#pianoPanel [data-inversion]' }, ok: '¡Otra forma de tocarlo!' };
-      } },
+    { title: 'Guárdalo o compártelo', text: 'El corazón guarda lo que ves en Favoritos y la flecha envía el enlace.',
+      ring: '#chordActions .act-btn', ringAll: true, radius: 999, pad: 3, at: '#chordActions .act-fav', card: 'top', still: true,
+      onEnter: () => view('guitar'), tap: { sel: '#chordActions .act-fav' }, ok: '¡Guardado en Favoritos!' },
 
-    { title: 'Mueve el teclado',
-      text: 'El piano queda fijo para que deslices el dedo sobre las teclas y hagas un barrido. Para ver otra parte, mueve el recuadro de este mapa o usa las flechas. Con «Todo el teclado» ves el acorde en todas las octavas.',
-      ring: '.pk-nav', radius: 16, pad: 6, hop: '.pk-nav-btn, .pk-all', hopY: '-4px',
-      at: '.pk-nav-track', gesture: 'swipe', onEnter: pianoOn },
+    { title: 'Escucha una progresión', text: 'Son acordes que se usan juntos en muchas canciones. La rueda los sigue mientras suenan.',
+      ring: '#progList .prog:nth-child(2)', radius: 20, pad: 4, at: '#progList .prog:nth-child(2) .prog-play', card: 'top', still: true,
+      onEnter: () => view('progs'), onExit: () => view(null), tap: { sel: '.prog-play, .cell' }, ok: '¡A practicar!' },
 
-    { title: 'Los números de abajo', text: 'Es la tablatura: cada número es el traste que pisas en cada cuerda. El primero (izquierda) es la 1.ª cuerda, la más delgada, y el último (derecha) es la 6.ª, la más gruesa. 0 = cuerda al aire, × = no se toca.',
-      ring: '#circleChordPositions .chord-position-card code', radius: 12, pad: 5,
-      hop: '#circleChordPositions .chord-position-card code', hopY: '-4px',
-      at: '#circleChordPositions .chord-position-card code', gesture: 'tap', onEnter: guitarOn },
+    { title: 'Más secciones', text: 'En el menú están todos los acordes, tus Favoritos, Mi ID y el nombre de las notas.',
+      ring: '.app-choice[href="acordes.html"]', radius: 18, pad: 4, at: '.app-choice[href="acordes.html"]', onEnter: menuOpen, onExit: menuClose },
 
-    { title: 'Claro, oscuro o automático', text: 'Cambia la apariencia a tu gusto; el sitio la recuerda.',
-      ring: '.theme-switch', radius: 16, pad: 5, hop: '.theme-choice', hopY: '-5px',
-      at: '.theme-choice:not(.active)', tap: { sel: '.theme-choice' }, ok: '¡Apariencia cambiada!' },
-
-    { title: 'Más herramientas',
-      text: 'En el menú está la biblioteca de Acordes: busca cualquier acorde de guitarra o piano y mira todas sus formas.',
-      ring: '.app-choice[href="acordes.html"]', radius: 20, hop: '.app-choice[href="acordes.html"]', hopY: '-5px',
-      at: '.app-choice[href="acordes.html"]', onEnter: menuOpen, onExit: menuClose },
-
-    { title: 'Favoritos',
-      text: 'Aquí están los acordes que guardaste. Con tu ID, en «Mi ID» arriba del menú, los verás en todos tus dispositivos.',
-      ring: '#favMenuItem', radius: 20, hop: '#favMenuItem', hopY: '-5px',
-      at: '#favMenuItem', onEnter: menuOpen, onExit: menuClose },
-
-    { modal: true, title: '¡Listo para tocar!',
-      text: 'Cuando quieras repetir esta guía, toca el botón “?” o búscala en el menú.',
-      next: 'Terminar', keepFab: true, at: '.tuto-fab', hop: '.tuto-fab', hopY: '-6px', gesture: 'tap' }
+    { modal: true, title: 'Listo para tocar', text: 'Para repetir esta guía, toca «?» o búscala en el menú.',
+      next: 'Terminar', at: '#tutoNext', gesture: 'tap', still: true }
   ],
 
   acordes: [
@@ -256,10 +216,6 @@ const STEPS = {
       text: 'Toca aquí y escribe, por ejemplo, Cmaj7, DO menor 7 o F#m7. Entiende nombres en español y en inglés.',
       ring: '.chord-search', radius: 20, hop: '.chord-search', hopY: '-4px', at: '#chordSearch',
       tap: { sel: '#chordSearch', ev: 'input' }, ok: '¡Perfecto!' },
-
-    { title: 'Latina o inglesa', text: 'Cambia entre DO, RE, MI y C, D, E.',
-      ring: '.chord-notation .segmented', radius: 22, hop: '[data-library-notation]',
-      at: '[data-library-notation]:not(.active)', tap: { sel: '[data-library-notation]' }, ok: '¡Cambiado!' },
 
     { title: 'Filtra por nota', ring: '#chordRootFilters', radius: 22, pad: 4,
       hop: '#chordRootFilters button', tap: { sel: '#chordRootFilters button' }, ok: '¡Filtrado!',
@@ -301,7 +257,7 @@ const STEPS = {
       detail: true, onEnter: detailOpen, onExit: detailClose },
 
     { title: 'Favoritos',
-      text: 'Tus acordes guardados están en el menú. Con tu ID, en «Mi ID» arriba del menú, los verás en todos tus dispositivos.',
+      text: 'Tus acordes guardados están en el menú. Con «Mi ID» los verás en todos tus dispositivos.',
       ring: '#favMenuItem', radius: 20, hop: '#favMenuItem', hopY: '-5px',
       at: '#favMenuItem', onEnter: menuOpen, onExit: menuClose },
 
@@ -313,7 +269,7 @@ const STEPS = {
 
     { modal: true, title: '¡Listo para buscar!',
       text: 'Cuando quieras repetir esta guía, toca el botón “?” o búscala en el menú.',
-      next: 'Terminar', keepFab: true, at: '.tuto-fab', hop: '.tuto-fab', hopY: '-6px', gesture: 'tap' }
+      next: 'Terminar', at: '#tutoNext', gesture: 'tap' }
   ],
 
   convertidor: [],          // se arma al empezar (convSteps)
@@ -337,7 +293,7 @@ const STEPS = {
 
     { modal: true, title: '¡Listo!',
       text: 'Cuando quieras repetir esta guía, toca el botón “?” o búscala en el menú.',
-      next: 'Terminar', keepFab: true, at: '.tuto-fab', hop: '.tuto-fab', hopY: '-6px', gesture: 'tap' }
+      next: 'Terminar', at: '#tutoNext', gesture: 'tap' }
   ],
 
   favoritos: [
@@ -360,7 +316,7 @@ const STEPS = {
 
     { modal: true, title: '¡Listo!',
       text: 'Cuando quieras repetir esta guía, toca el botón “?” o búscala en el menú.',
-      next: 'Terminar', keepFab: true, at: '.tuto-fab', hop: '.tuto-fab', hopY: '-6px', gesture: 'tap' }
+      next: 'Terminar', at: '#tutoNext', gesture: 'tap' }
   ],
 
 };
@@ -382,8 +338,6 @@ function build() {
     `<div class="tuto-hand" aria-hidden="true"><div class="tuto-hand-in">${ICON.hand}</div><span class="tuto-ripple"></span></div>` +
     '<section class="tuto-card" role="dialog" aria-label="Tutorial" aria-live="polite">' +
       `<button class="tuto-x" type="button" aria-label="Cerrar tutorial" title="Cerrar tutorial">${ICON.close}</button>` +
-      `<img class="tuto-mark" data-logo src="${document.documentElement.dataset.theme === 'dark' ? 'logo-dark.svg?v=3' : 'logo.svg?v=3'}" alt="" width="64" height="64">` +
-      '<img class="tuto-art" src="hero-light.webp" alt="" width="240" height="240">' +
       '<p class="tuto-kicker"></p><h2 class="tuto-title"></h2><p class="tuto-text"></p>' +
       '<p class="tuto-ok" role="status"></p>' +
       '<div class="tuto-foot"><div class="tuto-dots" aria-hidden="true"></div>' +
@@ -406,7 +360,7 @@ function injectEntrypoints() {
   fab.setAttribute('aria-label', 'Ver tutorial'); fab.title = 'Ver tutorial';
   fab.innerHTML = ICON.help;
   fab.addEventListener('click', () => start(favOpen() ? 'favoritos' : PAGE));
-  document.body.appendChild(fab);
+  (document.getElementById('headTools') || document.body).prepend(fab);
 
   const picker = $('.app-picker');
   if (picker) {
@@ -440,7 +394,7 @@ function start(which = PAGE) {
   menuClose();
   layer.hidden = false;
   document.body.classList.add('tuto-on');
-  if (kind === 'circulos') scrollTo({ top: 0, behavior: 'auto' });
+  
   setBox(ringEl, innerWidth / 2, innerHeight / 2, 0, 0);
   enter(0);
   cancelAnimationFrame(raf);
@@ -506,6 +460,7 @@ function success() {
 
 /* Lleva el elemento señalado a una zona visible, entre la cabecera y la tarjeta */
 function reveal() {
+  if (cur.still) return;                         // la primera pantalla ya se ve completa
   const el = pick(cur.ring) || pick(cur.at);
   const at = pick(cur.at);
   if (at && !onScreenX(at)) at.scrollIntoView({ block: 'nearest', inline: 'center' });
@@ -646,11 +601,11 @@ function init() {
   });
   const forced = new URLSearchParams(location.search).has('tutorial');
   if (!forced && !SHOW_EVERY_VISIT && isDone()) return;
-  const ready = { circulos: '#circuloArmonico .harmony-wheel-node', acordes: '.chord-catalog-card', convertidor: '#tabView', favoritos: '#favTabs', cuenta: '#favAccount > *' }[PAGE];
+  const ready = { circulos: '#rueda .bar', acordes: '.chord-catalog-card', convertidor: '#tabView', favoritos: '#favTabs', cuenta: '#favAccount > *' }[PAGE];
   let tries = 0;
   const timer = setInterval(() => {
     if (document.body.classList.contains('conv-locked') || $('#convSheet.open')) { tries = 0; return; }   // espera a la contraseña
-    if ($(ready) || ++tries > 30) { clearInterval(timer); setTimeout(start, 450); }
+    if ($(ready) || ++tries > 30) { clearInterval(timer); Promise.resolve(window.CirculosShell?.introDone).then(() => setTimeout(start, 450)); }
   }, 150);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true }); else init();

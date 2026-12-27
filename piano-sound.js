@@ -23,7 +23,7 @@ function context(){
 function load(){
   if(loading)return loading;
   const c=context();
-  loading=Promise.all(ROOTS.map(m=>fetch(`sounds/piano/${SAMPLES[m]}.mp3`).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();})
+  loading=Promise.all(ROOTS.map(m=>fetch(`${document.documentElement.dataset.base||""}sounds/piano/${SAMPLES[m]}.mp3`).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer();})
     .then(data=>new Promise((ok,fail)=>c.decodeAudioData(data,ok,fail))).then(buf=>buffers.set(m,buf))))
     .catch(err=>{loading=null;console.warn('Círculos Music: no se pudo cargar el sonido del piano',err);});
   return loading;

@@ -454,8 +454,8 @@ if(circleHead){
   const pianoBox=document.getElementById('pianoActions');
   const refresh=()=>{
     const c=window.circulosChord,entry=c&&lib()?.findTriad(c.rootPc,c.quality);
-    const piano=document.querySelector('#instrumento [data-instrument].active')?.dataset.instrument==='piano';
-    heart.dataset.favKey=entry?(piano?`${entry.id}:p`:entry.id):'';heart.disabled=!entry;
+    const piano=c?.view==='piano';
+    heart.dataset.favKey=entry?(piano?`${entry.id}:p${c.inv||''}`:c.pos?`${entry.id}:g${c.pos}`:entry.id):'';heart.disabled=!entry;
     if(pianoBox){
       const inv=document.querySelector('#pianoPanel [data-inversion].active')?.dataset.inversion||'0';
       pianoBox.innerHTML=entry?lib().actionsHtml(`${entry.id}:p${inv}`,{small:true,what:'esta inversión'}):'';

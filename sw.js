@@ -2,14 +2,16 @@
    Guarda la web en el dispositivo para que abra aunque no haya conexión.
    Páginas: primero la red (siempre lo más nuevo) y, sin conexión, la copia guardada.
    Archivos: la copia guardada al instante y se actualiza en segundo plano. */
-const VERSION='circulos-v23';
+const PREFIX='circulos3'+self.location.pathname.replace(/sw\.js$/,'');       // una copia por sitio: no se borran entre ellos
+const VERSION=PREFIX+'300';
 const CORE=[
   './','index.html','acordes.html','favoritos.html','mi-id.html','manifest.webmanifest',
-  'style.css','shell.css','circulos.css','chords-library.css','polish.css','tutorial.css',
-  'shell.js','circulos.js','chords-library.js','circle-chords.js','piano-sound.js','piano-voicing.js',
+  'app.css','tutorial.css',
+  'shell.js','anillo.js','circulos.js','chords-library.js','guitarra.js','piano-sound.js','piano-voicing.js',
   'convertidor.js','gift-ui.js','share.js','favoritos.js','tutorial.js','leave-guard.js',
-  'chords-data.json','logo.svg','logo-dark.svg','gift.svg','hero-light.webp',
-  'favicon-32.png','favicon-64.png','apple-touch-icon.png','icon-192.png','icon-512.png','icon-maskable-512.png'
+  'chords-data.json','regalo-320.webp','regalo-640.webp',
+  'fonts/space-grotesk.woff2','fonts/alteraciones.woff2',
+  'icono.svg','apple-touch-icon.png','icon-192.png','icon-512.png','icon-maskable-512.png'
 ];
 const SOUNDS=['C3','Ds3','Fs3','A3','C4','Ds4','Fs4','A4','C5','Ds5','Fs5','A5','C6']
   .map(n=>`sounds/piano/${n}.mp3`);
@@ -27,7 +29,7 @@ self.addEventListener('install',event=>{
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
     const keys=await caches.keys();
-    await Promise.all(keys.filter(k=>k!==VERSION).map(k=>caches.delete(k)));
+    await Promise.all(keys.filter(k=>(k.startsWith(PREFIX)&&k!==VERSION)||/^circulos-v\d+$/.test(k)).map(k=>caches.delete(k)));
     await self.clients.claim();
   })());
 });

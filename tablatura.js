@@ -7,7 +7,7 @@
 const $=id=>document.getElementById(id);
 const pdfjsLib=window.pdfjsLib,E=window.PartituraExtract,A=window.PartituraAnalyze;
 if(!pdfjsLib||!E||!A)return;
-pdfjsLib.GlobalWorkerOptions.workerSrc='vendor/pdfjs/pdf.worker.min.js';
+pdfjsLib.GlobalWorkerOptions.workerSrc=(document.documentElement.dataset.base||'')+'vendor/pdfjs/pdf.worker.min.js';
 const toast=m=>window.CirculosShell?.toast(m);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,v);}catch(e){}}};
 const prefs={tempo:100,chords:store.get('tab-chords','1')==='1',mode:store.get('tab-mode','mid'),inst:store.get('tab-inst','guitar'),kb:true,verse:+store.get('tab-verse',0)};
@@ -962,7 +962,7 @@ updInput.addEventListener('change',async()=>{
 
 /* ───────── Número y nombre del cántico en la barra de arriba al bajar por la partitura (como en iPhone) ───────── */
 const Head=(()=>{
-  const bar=document.querySelector('.app-header'),inner=bar&&bar.querySelector('.header-inner');
+  const bar=document.querySelector('.app-header'),inner=bar;
   const el=document.createElement('button');el.type='button';el.className='hdr-song';el.setAttribute('aria-label','Volver al inicio de la canción');
   el.innerHTML='<span class="hs-label">Canción</span><span class="hs-num"></span><span class="hs-title"></span>';
   if(inner)inner.appendChild(el);
